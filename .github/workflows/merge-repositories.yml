@@ -1,0 +1,47 @@
+
+name: Merge Name Tag Repositories
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Configure Git
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Create integration branch
+        run: |
+          git switch -c consolidation-${{ github.run_id }}
+
+      - name: Import Name Tag V2
+        run: |
+          git subtree add --prefix=V2 https://github.com/Joseph-Ai-py/Name_Tag_V2.git main
+
+      - name: Import Name Tag Streamlit
+        run: |
+          git subtree add --prefix=Streamlit https://github.com/Joseph-Ai-py/Name_Tag_Streamlit.git main
+
+      - name: Verify imported files
+        run: |
+          git fetch https://github.com/Joseph-Ai-py/Name_Tag_V2.git main
+          git diff --exit-code FETCH_HEAD HEAD:V2
+
+          git fetch https://github.com/Joseph-Ai-py/Name_Tag_Streamlit.git main
+          git diff --exit-code FETCH_HEAD HEAD:Streamlit
+
+      - name: Push integration branch
+        run: |
+          git push -u origin HEAD
