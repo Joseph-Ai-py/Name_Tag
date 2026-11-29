@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { downloadReportV2Pdf, generateReportV2Interview, generateReportV2Page, getOCandidates, getReportV2Meta, getReportV2Plan, type ReportV2Page } from "../api/client";
+import { generateReportV2Interview, generateReportV2Page, getOCandidates, getReportV2Meta, getReportV2Plan, type ReportV2Page } from "../api/client";
 import { InterviewCard, type SubmittedInterviewAnswer } from "../components/InterviewCard";
 import { CandidateSelector } from "../components/CandidateSelector";
 import { ReportPageCards } from "../components/ResultDisplays/ReportPageCards";
@@ -11,6 +11,8 @@ import { PdfPreviewSidebar } from "../components/PdfPreviewSidebar";
 import { PdfVariableSidebar } from "../components/PdfVariableSidebar";
 import { buildSectionOHtml } from "../utils/htmlBuilder";
 import { useBrandStore, type BrandInfo, type ReportV2Workspace } from "../store/brandStore";
+import { WorkspaceTools } from "../components/WorkspaceTools";
+import { exportWorkspaceBundle, saveWorkspaceDraft } from "../utils/workspaceExport";
 
 export type StudioSection = "brand" | "business" | "customers" | "market" | "identity" | "review";
 type Question = { question_id: number; question_text: string; options: string[] };
@@ -112,6 +114,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       interviews: {},
       answers: {},
     }));
+    for (const id of Object.keys(state.interviews)) useBrandStore.getState().clearInterviewSnapshot("v1:" + id);
     setCurrentInterview(null);
     setError("");
   };
@@ -167,6 +170,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
     setBusy(`interview:${selectedInterviewId}`); setError("");
     try {
       const result = await generateReportV2Interview(selectedInterviewId, context) as Interview;
+      useBrandStore.getState().clearInterviewSnapshot("v1:" + selectedInterviewId);
       setCurrentInterview(result);
       setState((previous) => ({ ...previous, interviews: { ...previous.interviews, [selectedInterviewId]: result } }));
     } catch (reason) { setError(reason instanceof Error ? reason.message : "인터뷰 생성에 실패했습니다."); }
@@ -209,7 +213,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
 
   const exportPdf = async () => {
     setBusy("pdf"); setError("");
-    try { await downloadReportV2Pdf(state.pages, state.brand.brand_name || "NAME TAG"); }
+    try { await exportWorkspaceBundle(state, useBrandStore.getState().currentStep); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "PDF 생성에 실패했습니다."); }
     finally { setBusy(""); }
   };
@@ -235,9 +239,10 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
     <header className="space-y-2">
       <p className="text-xs font-bold uppercase tracking-[0.25em] text-neon-purple">NAME TAG · 브랜드 전략 보고서</p>
       <h1 className="text-3xl font-black md:text-4xl">{SECTION_HEADINGS[section].title}</h1>
-      <p className="text-sm leading-6 text-light-text/70 dark:text-dark-text/70">{SECTION_HEADINGS[section].description} 단계 이동 중에는 작성 내용이 유지되며, 새로고침하면 초기화됩니다.</p>
+      <p className="text-sm leading-6 text-light-text/70 dark:text-dark-text/70">{SECTION_HEADINGS[section].description} 확정된 작업은 이 브라우저에 저장됩니다.</p>
       <div className="flex flex-wrap gap-2 pt-1 text-xs">
-        <span className="rounded-full border border-light-border bg-white px-3 py-1.5 dark:border-dark-border dark:bg-dark-bg2">보고서 {savedPageCount}페이지 작성</span>
+        <span className="rounded-full border border-light-border bg-white px-3 py-1.5 dark:border-dark-border dark:bg-dark-bg2">보고서 {savedPageCount}페이지 작성 · r{state.revision ?? 0}</span>
+        <button type="button" className="btn-secondary px-3 py-1" onClick={() => saveWorkspaceDraft(state, useBrandStore.getState().currentStep)}>작업 JSON 백업</button>
         <span className="rounded-full border border-light-border bg-white px-3 py-1.5 dark:border-dark-border dark:bg-dark-bg2">인터뷰 {savedAnswerCount}개 저장</span>
       </div>
     </header>
@@ -283,13 +288,16 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
           <button className="btn-primary px-4 py-2" disabled={!selectedInterviewId || Boolean(busy)} onClick={() => void createInterview()}>{busy.startsWith("interview") ? "생성 중…" : "질문 생성"}</button></div>
       </div>
       {availableInterviewIds.length === 0 && <p className="rounded-xl bg-stone-50 p-3 text-sm leading-6 text-stone-600 dark:bg-dark-bg">앞 단계의 보고서 페이지와 인터뷰 답변이 준비되면 이 단계 질문을 만들 수 있습니다. 위 진행 단계에서 필요한 내용을 먼저 완료해 주세요.</p>}
-      {currentInterview && <InterviewCard key={selectedInterviewId + currentInterview.questions.length} questions={currentInterview.questions} reasoning={currentInterview.reasoning} onComplete={() => undefined} onSubmitAnswers={saveInterviewAnswers} />}
+      {(currentInterview || (selectedInterviewId && !state.answers[selectedInterviewId]?.length && state.interviews[selectedInterviewId])) && (() => {
+        const interview = currentInterview || state.interviews[selectedInterviewId];
+        return <InterviewCard key={selectedInterviewId} sectionKey={"v1:" + selectedInterviewId} questions={interview.questions} reasoning={interview.reasoning} onComplete={() => undefined} onSubmitAnswers={saveInterviewAnswers} />;
+      })()}
       {savedInterviewIds.length > 0 && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">저장된 답변: {savedInterviewIds.map((id) => meta?.interviews[id]?.title || id).join(", ")}</p>}
     </section>}
 
     <section className="floating-card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{section === "review" ? "보고서 페이지 검토" : "이 단계 보고서"}</h2><p className="text-sm opacity-70">작성된 페이지 {savedPageCount}개 · 인터뷰 답변 {savedAnswerCount}개</p></div>
-        {section === "review" && <button type="button" className="btn-primary px-4 py-2" disabled={!savedPageCount || Boolean(busy) || hasUnappliedBrandChanges} aria-busy={busy === "pdf"} onClick={() => void exportPdf()}>{busy === "pdf" ? "PDF 생성 중…" : "PDF 다운로드"}</button>}
+        {section === "review" && <button type="button" className="btn-primary px-4 py-2" disabled={!savedPageCount || Boolean(busy) || hasUnappliedBrandChanges} aria-busy={busy === "pdf"} onClick={() => void exportPdf()}>{busy === "pdf" ? "PDF 생성 중…" : "JSON + PDF ZIP 다운로드"}</button>}
       </div>
       {hasUnappliedBrandChanges && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-900">브랜드 입력에 적용되지 않은 변경사항이 있습니다. 생성 전에 위의 변경사항 적용 버튼을 눌러 주세요.</p>}
       {recommendedPageId && !hasUnappliedBrandChanges && <div className="flex flex-wrap items-center gap-3 rounded-xl border border-neon-purple/20 bg-neon-purple/5 p-3 dark:border-neon-cyan/20 dark:bg-neon-cyan/5">
@@ -302,6 +310,8 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       </details>}
       {!readyPageIds.length && !hasUnappliedBrandChanges && <p className="rounded-xl border border-dashed border-light-border p-4 text-sm leading-6 text-light-text/70 dark:border-dark-border dark:text-dark-text/70">현재 단계에서 바로 생성할 페이지가 없습니다. 위 단계에서 필요한 보고서와 인터뷰를 완료하면 다음 페이지가 열립니다.</p>}
       {renderResults()}
+      <WorkspaceTools state={state} pageIds={activePageIds} disabled={Boolean(busy) || hasUnappliedBrandChanges}
+        context={context} onUpdate={setState} dependentIds={(id) => [...pagesInvalidatedByRoots([id], meta?.page_specs)].filter((x) => x !== id)} />
     </section>
 
     {section === "review" && <div className="grid gap-6 xl:grid-cols-2"><PdfVariableSidebar pages={state.pages} busy={Boolean(busy) || hasUnappliedBrandChanges} onChange={updatePage} /><PdfPreviewSidebar brand={state.brand} pages={state.pages} /></div>}

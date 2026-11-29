@@ -52,7 +52,7 @@ export function Generate() {
           {page}
           <div className="flex justify-between gap-3 rounded-2xl border border-stone-200 bg-white/80 p-4">
             <button type="button" className="btn-secondary px-4 py-2" disabled={currentStep === 0} onClick={() => setCurrentStep((currentStep - 1) as 0 | 1 | 2 | 3 | 4 | 5)}>이전 단계</button>
-            <p className="self-center text-xs text-stone-500">{currentStep + 1} / {steps.length} · 새로고침 전까지 작성 중인 내용이 이어집니다</p>
+            <p className="self-center text-xs text-stone-500">{currentStep + 1} / {steps.length} · 이 브라우저에 작업 내용이 저장됩니다</p>
             <button type="button" className="btn-primary px-4 py-2" disabled={currentStep === 5} onClick={() => setCurrentStep((currentStep + 1) as 0 | 1 | 2 | 3 | 4 | 5)}>다음 단계</button>
           </div>
         </div>

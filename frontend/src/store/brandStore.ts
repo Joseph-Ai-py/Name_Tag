@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { persist, createJSONStorage } from "zustand/middleware";
 import type { ReportV2Page } from "../api/client";
 
 export type BrandData = {
@@ -19,6 +20,8 @@ export type BrandInfo = {
 };
 
 export type ReportV2Workspace = {
+  revision?: number;
+  research?: Array<{ id: string; url: string; publisher: string; excerpt: string; claim: string; pageId: string; field: string; approved: boolean }>;
   brand: { brand_name: string; business_type: string; target: string; vibes: string; keywords: string };
   selectedBrandInfo: BrandInfo | null;
   brandCandidates: Array<BrandInfo & { id: number }>;
@@ -102,7 +105,7 @@ const initialState = {
   appliedSelections: {},
 };
 
-export const useBrandStore = create<BrandStore>((set, get) => ({
+export const useBrandStore = create<BrandStore>()(persist((set, get) => ({
   ...initialState,
   setBrandData: (brandData) => set({ brandData }),
   setInterviewDataO: (value) => set({ interviewDataO: value }),
@@ -116,7 +119,10 @@ export const useBrandStore = create<BrandStore>((set, get) => ({
   setInterviewDataDE: (value) => set({ interviewDataDE: value }),
   setDataDE: (value) => set({ dataDE: value }),
   setCurrentStep: (value) => set({ currentStep: value }),
-  updateReportV2: (updater) => set((state) => ({ reportV2: updater(state.reportV2) })),
+  updateReportV2: (updater) => set((state) => {
+    const updated = updater(state.reportV2);
+    return updated === state.reportV2 ? state : { reportV2: { ...updated, revision: (state.reportV2.revision ?? 0) + 1 } };
+  }),
   resetReportV2: () => set({ reportV2: emptyReportV2Workspace }),
   setIsLoading: (value) => set({ isLoading: value }),
   setError: (value) => set({ error: value }),
@@ -155,4 +161,12 @@ export const useBrandStore = create<BrandStore>((set, get) => ({
     delete copy[section];
     return { interviewSnapshots: copy };
   }),
+}), {
+  name: "nametag-v1-workspace",
+  version: 1,
+  storage: createJSONStorage(() => localStorage),
+  partialize: (state) => ({ reportV2: state.reportV2, currentStep: state.currentStep, interviewSnapshots: state.interviewSnapshots }),
+  onRehydrateStorage: () => (_state, error) => {
+    if (error) console.error("NAME TAG workspace recovery failed", error);
+  },
 }));
