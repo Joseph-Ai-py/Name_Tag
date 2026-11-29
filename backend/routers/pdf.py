@@ -145,7 +145,10 @@ async def workspace_bundle(payload: dict):
     from html import escape
     from fastapi.responses import Response
     from pydantic import ValidationError
-    from weasyprint import HTML
+    try:
+        from weasyprint import HTML
+    except (ImportError, OSError) as exc:
+        raise HTTPException(500, "WeasyPrint unavailable") from exc
 
     workspace = payload.get("workspace")
     if not isinstance(workspace, dict):
@@ -186,6 +189,8 @@ async def workspace_bundle(payload: dict):
     except (ValidationError, ValueError, TypeError, KeyError) as exc:
         raise HTTPException(422, str(exc)) from exc
     revision = workspace.get("revision", 0)
+    if type(revision) is not int or revision < 0:
+        raise HTTPException(422, "invalid revision")
     snapshot = {"schema_version": 1, "current_step": payload.get("current_step", 0), "workspace": {**workspace, "pages": pages}}
     json_bytes = json.dumps(snapshot, ensure_ascii=False, sort_keys=True, indent=2).encode("utf-8")
     digest = hashlib.sha256(json_bytes).hexdigest()
@@ -195,7 +200,9 @@ async def workspace_bundle(payload: dict):
         appendix += "<h2>Research findings (user-provided, not independently verified)</h2>"
         for item in approved:
             appendix += '<div style="margin-bottom:12pt">' + "<br>".join(escape(item[key]) for key in ("id", "pageId", "field", "claim", "publisher", "url", "excerpt")) + "</div>"
-    html = html.replace("</body>", appendix + "</section></body>")
+    if "</body>" not in html:
+        raise HTTPException(500, "PDF template missing body end")
+    html = html.replace("</body>", appendix + "</section></body>", 1)
     pdf = HTML(string=html).write_pdf()
     archive = io.BytesIO()
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED) as bundle:

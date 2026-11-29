@@ -113,6 +113,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       pages: {},
       interviews: {},
       answers: {},
+      research: [],
     }));
     for (const id of Object.keys(state.interviews)) useBrandStore.getState().clearInterviewSnapshot("v1:" + id);
     setCurrentInterview(null);
@@ -157,12 +158,14 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       brand: { ...previous.brand, brand_name: selected.brand_name },
       selectedBrandInfo: selected,
       pages: {},
+      research: [],
     }));
   }, [setState]);
 
   const availableInterviewIds = (plan.ready_interview_ids || []).filter((id) => INTERVIEW_GROUPS[section].includes(id));
   useEffect(() => {
     if (availableInterviewIds.includes(selectedInterviewId)) return;
+    setCurrentInterview(null);
     setSelectedInterviewId(availableInterviewIds[0] || "");
   }, [section, plan.ready_interview_ids.join("|"), selectedInterviewId]);
   const createInterview = async () => {
@@ -284,7 +287,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
 
     {section !== "review" && <section className="floating-card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">단계 인터뷰</h2><p className="text-sm opacity-70">질문마다 선택지 4개, 자유 입력 답변을 지원합니다.</p></div>
-        <div className="flex gap-2"><select className={inputClass + " min-w-52"} value={selectedInterviewId} onChange={(e) => setSelectedInterviewId(e.target.value)}><option value="">이번 단계의 인터뷰 선택</option>{availableInterviewIds.map((id) => <option key={id} value={id}>{meta?.interviews[id]?.title || id}</option>)}</select>
+        <div className="flex gap-2"><select className={inputClass + " min-w-52"} value={selectedInterviewId} onChange={(e) => { setCurrentInterview(null); setSelectedInterviewId(e.target.value); }}><option value="">이번 단계의 인터뷰 선택</option>{availableInterviewIds.map((id) => <option key={id} value={id}>{meta?.interviews[id]?.title || id}</option>)}</select>
           <button className="btn-primary px-4 py-2" disabled={!selectedInterviewId || Boolean(busy)} onClick={() => void createInterview()}>{busy.startsWith("interview") ? "생성 중…" : "질문 생성"}</button></div>
       </div>
       {availableInterviewIds.length === 0 && <p className="rounded-xl bg-stone-50 p-3 text-sm leading-6 text-stone-600 dark:bg-dark-bg">앞 단계의 보고서 페이지와 인터뷰 답변이 준비되면 이 단계 질문을 만들 수 있습니다. 위 진행 단계에서 필요한 내용을 먼저 완료해 주세요.</p>}

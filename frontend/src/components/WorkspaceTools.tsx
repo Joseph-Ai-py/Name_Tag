@@ -32,7 +32,7 @@ export function WorkspaceTools({ state, pageIds, disabled, context, onUpdate, de
       const pages = { ...previous.pages };
       const old = pages[pageId];
       pages[pageId] = { ...old, data: { ...old.data, [field]: value }, status: "to_validate",
-        source_ids: [...(old.source_ids || []), ...(id ? [id] : [])] };
+        source_ids: [...(old.source_ids || []).filter(sourceId => !(previous.research || []).some(item => item.id === sourceId && item.pageId === pageId && item.field === field)), ...(id ? [id] : [])] };
       for (const dep of dependentIds(pageId)) if (pages[dep]) pages[dep] = {
         ...pages[dep], status: "to_validate", validation_notes: [...(pages[dep].validation_notes || []), pageId + " 변경 후 재검토 필요"],
       };
