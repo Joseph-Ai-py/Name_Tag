@@ -13,3 +13,13 @@ Scope limitations: browser-local single workspace only; no account/brand list, c
 ## NT-V1-IMPORT-01 — 2026-11-30 KST
 Plan: safe local snapshots before restore; preserve active state on invalid file/changed storage; accept draft and bundle JSON step keys. Chosen over a server database to avoid authentication changes. Rollback: revert this commit on the feature branch. Acceptance: distinct archived brands, explicit confirmation, restore backup, reject malformed JSON and changed storage; browser UAT still required.
 Implementation: workspaceLibrary.ts, WorkspaceLibrary.tsx, Generate.tsx, workspaceExport.ts and five unit tests. Manual snapshots, not full automatic per-brand autosave; concurrent storage check is best-effort, not atomic multi-tab protection. CI and UAT pending at commit time; no new PDF produced. Notion Main-scoped search returned no results; sync this log when project access is confirmed. Next: CI, browser restore/UAT, quota and ongoing multi-tab write protection; then nested field API.
+
+## NT-V1-QUOTA-01 · 2026-11-30 09:28 KST
+
+Plan: protect ordinary V1 autosaves from a full localStorage. Input is the existing Zustand persist payload. Preserve the last successful write, keep current edits in memory, expose draft JSON recovery on every wizard step, and clear the warning only after a successful write. Roll back by reverting this change on PR #6.
+
+Implementation: store/workspaceStorage.ts handles QuotaExceededError, brandStore.ts uses the adapter, pages/Generate.tsx exposes save status and download, and store/brandStore.test.ts exercises the actual store action, disk state, memory state and subsequent save. Frontend paths start at frontend/src/. Regression uses a simulated quota error.
+
+Verification: parent 0b064d5ef16cfb3bb3c923c66d37ed9f6fba29ad, feature/v1-workspace-integrity, [PR #6](https://github.com/Joseph-Ai-py/Name_Tag/pull/6). [Parent CI](https://github.com/Joseph-Ai-py/Name_Tag/actions/runs/46328732532) logs: 46 backend and 12 frontend tests passed, frontend built. Work Node 24.22.3: npm test -- --run passed 13/13, npm run build passed. Additional --threads=false run had 12 pass and one duplicate-button failure in InterviewSnapshot; normal isolated run passed. No local backend run, PDF, manifest, browser quota UAT or user acceptance in this change.
+
+Next: verify this commit's CI, then protect ordinary writes from stale tabs, including recovery of unsaved edits. UAT: fill browser storage, edit a brand, download and import the draft in a separate profile, compare edits and interview drafts. The Notion project found by title belongs to Joseph · Personal OS outside the specified Main ancestry; sync NT-V1-IMPORT-01 and NT-V1-QUOTA-01 once an in-scope project location is confirmed. Keep the PR draft.

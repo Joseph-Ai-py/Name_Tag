@@ -1,3 +1,4 @@
+import { workspaceStorage } from "./workspaceStorage";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { ReportV2Page } from "../api/client";
@@ -164,7 +165,7 @@ export const useBrandStore = create<BrandStore>()(persist((set, get) => ({
 }), {
   name: "nametag-v1-workspace",
   version: 1,
-  storage: createJSONStorage(() => localStorage),
+  storage: createJSONStorage(() => workspaceStorage),
   partialize: (state) => ({ reportV2: state.reportV2, currentStep: state.currentStep, interviewSnapshots: state.interviewSnapshots }),
   onRehydrateStorage: () => (_state, error) => {
     if (error) console.error("NAME TAG workspace recovery failed", error);
