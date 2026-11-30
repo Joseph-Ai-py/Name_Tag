@@ -1,3 +1,4 @@
+import { marketDraftCandidates } from "../utils/marketResearchState";
 import { editableFields, replaceField } from "../utils/reportFields";
 import { useMemo, useState } from "react";
 import { generateFieldCandidate, searchQuickResearch, type QuickResearchSource } from "../api/client";
@@ -92,6 +93,13 @@ export function WorkspaceTools({ state, pageIds, disabled, onUpdate, dependentId
       <button className="btn-secondary mr-2" disabled={!valid} onClick={() => apply(draft)}>수정 적용</button>
       <button className="btn-secondary" disabled={!valid} onClick={() => void regenerate()}>AI 후보 생성</button>
       {candidate && candidate.revision === revision && candidate.pageId === pageId && candidate.field === field && <div className="space-y-2"><p>{candidate.value}</p><button className="btn-secondary" disabled={!valid} onClick={() => apply(candidate.value)}>후보 선택 적용</button><button className="btn-secondary" onClick={() => setCandidate(null)}>반려</button></div>}
+      <h3 className="font-semibold">AI 시장조사 · 검수된 문장 후보</h3>
+      <p className="text-xs">초록 기반 AI 검수 결과입니다. 원문을 직접 확인하기 전에는 승인되지 않습니다. 저장된 검수 결과는 독립 검증 증명이 아닙니다.</p>
+      {selected && marketDraftCandidates(state,pageId,selected.label).map(item=><div key={item.id} className="rounded border p-2 space-y-1">
+        <p>{item.claim}</p><blockquote className="text-xs">{item.excerpt}</blockquote>
+        <a href={item.url} target="_blank" rel="noopener noreferrer">DOI 원문 확인</a>
+        <button type="button" className="btn-secondary" disabled={disabled||busy||editRevision!==revision} onClick={()=>{setDraft(item.claim);setUrl(item.url);setPublisher(item.publisher);setExcerpt(item.excerpt);setSelectedSource(null);setCandidate(null);clearReview();}}>검토용 초안 불러오기</button>
+      </div>)}
       <h3 className="font-semibold">Quick Research · 학술 자료 검색</h3>
       <p className="text-xs">검색 버튼을 누르면 입력한 검색어만 Crossref로 전송됩니다. 민감한 브랜드 정보는 검색어에 넣지 마세요. 검색 결과는 메타데이터이며 원문이나 주장에 대한 검증이 아닙니다.</p>
       <input aria-label="학술 자료 검색어" className={style} maxLength={300} value={query} disabled={searchBusy || disabled} onChange={e=>{setQuery(e.target.value);setResults([]);setSearched(false);setSearchError("");}} />

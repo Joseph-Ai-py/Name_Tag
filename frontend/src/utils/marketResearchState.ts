@@ -111,3 +111,23 @@ export function saveMarketReview(current:ReportV2Workspace,brand:ReportV2Workspa
   if(!validateResearchRuns(next))return current;
   return {...current,marketResearchRuns:next};
 }
+
+
+// Draft-only bridge: imported reviews are not authenticated proof or user approval.
+export function marketDraftCandidates(state:ReportV2Workspace,pageId:string,field:string){
+  const runs=state.marketResearchRuns??[];
+  if(!validateResearchRuns(runs))return [];
+  return runs.flatMap(run=>{
+    if(run.scope.industry!==state.brand.business_type||run.scope.audience!==state.brand.target)return [];
+    return (run.evidence??[]).flatMap(e=>{
+      if(e.question.page_id!==pageId||e.question.field!==field||e.truncated)return [];
+      const source=run.result?.sources.find(s=>s.id===e.source_id&&s.doi===e.doi);
+      if(!source||!source.publisher.trim()||source.url!=="https://doi.org/"+source.doi)return [];
+      return (e.review?.reviews??[]).filter(r=>r.status==="review_supported").map(r=>({
+        id:JSON.stringify([run.id,e.source_id,e.question.query,r.index]),
+        url:source.url,publisher:source.publisher,excerpt:r.candidate.excerpt,
+        claim:r.candidate.finding+" (한계: "+r.candidate.limitation+")",
+      }));
+    });
+  });
+}

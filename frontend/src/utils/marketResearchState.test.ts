@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addResearchRun, finishResearchRun, addMarketEvidence, saveMarketReview, validateResearchRuns, type ResearchRun } from "./marketResearchState";
+import { addResearchRun, finishResearchRun, addMarketEvidence, saveMarketReview, marketDraftCandidates, validateResearchRuns, type ResearchRun } from "./marketResearchState";
 import { parseSnapshot } from "./workspaceLibrary";
 import { useBrandStore } from "../store/brandStore";
 import type { MarketDiscovery, MarketEvidence, MarketEvidenceReview } from "../api/client";
@@ -82,6 +82,21 @@ describe("semantic review checkpoint",()=>{
   const next=addMarketEvidence(collected,brand,collected.marketResearchRuns![0],evidence);
   const active=next.marketResearchRuns![0];
   const review:MarketEvidenceReview={source_id:id,doi:evidence.doi,question:q,abstract_sha256:evidence.abstract_sha256,reviewed_at:createdAt,method:"ai_abstract_critique_v1",approved:false,report_ready:false,reviews:[{index:0,meaning:"supported",units:"supported",population:"supported",geography:"supported",period:"supported",relevance:"supported",reason:"Abstract only",status:"review_supported",candidate:evidence.findings[0]}]};
+  it("offers only field-matched reviewed drafts without approving them",()=>{
+    const saved=saveMarketReview(next,brand,active,evidence,review);
+    expect(marketDraftCandidates(next,"11","market")).toEqual([]);
+    expect(marketDraftCandidates(saved,"12","market")).toEqual([]);
+    expect(marketDraftCandidates(saved,"11","other")).toEqual([]);
+    expect(marketDraftCandidates({...saved,brand:{...brand,target:"other"}},"11","market")).toEqual([]);
+    expect(marketDraftCandidates(saved,"11","market")).toEqual([expect.objectContaining({claim:"250 adults (한계: One city)",excerpt:abstract,url:result.sources[0].url})]);
+    expect(saved.research).toEqual(workspace.research);
+  });
+  it("excludes insufficient and tampered reviews",()=>{
+    const weak:MarketEvidenceReview={...review,reviews:[{...review.reviews[0],units:"insufficient",status:"insufficient"}]};
+    expect(marketDraftCandidates(saveMarketReview(next,brand,active,evidence,weak),"11","market")).toEqual([]);
+    const forged={...review,approved:true} as unknown as MarketEvidenceReview;
+    expect(marketDraftCandidates({...next,marketResearchRuns:[{...active,evidence:[{...evidence,review:forged}]}]},"11","market")).toEqual([]);
+  });
   it("restores review without publishing or approving evidence",()=>{
     const saved=saveMarketReview(next,brand,active,evidence,review);
     expect(saved).not.toBe(next);
