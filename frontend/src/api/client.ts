@@ -330,8 +330,8 @@ export type MarketScope = {industry:string; audience:string; region:string; publ
 export type MarketQuestion = {page_id:string; field:string; question:string; query:string};
 export type MarketPlan = {questions:MarketQuestion[]};
 export type MarketDiscovery = {
-  sources:Array<{id:string; doi:string; title:string; publisher:string; url:string; approved:false; verification:"metadata_only"}>;
-  attempts:Array<MarketQuestion & {status:"failed"|"empty"|"metadata_only"; source_ids:string[]}>;
+  sources:Array<{id:string; doi:string; title:string; publisher:string; url:string; provider:string; collected_at:string; approved:false; verification:"metadata_only"}>;
+  attempts:Array<MarketQuestion & {status:"failed"|"empty"|"metadata_only"; source_ids:string[]; provider:string; collected_at:string}>;
   verification:"metadata_only"; report_ready:false;
 };
 async function marketResearchPost<T>(path:string,body:unknown):Promise<T>{
