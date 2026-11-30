@@ -1271,10 +1271,10 @@ def _compact_pdf_cards(data: dict[str, Any]) -> str:
 
     if isinstance(data.get("comparison"), list):
         cards = "".join(
-            f'<article class="comparison-card"><div class="card-kicker">{_e(item.get("persona_id", "고객"))}</div>{_compact_pdf_value(item.get("criteria", item))}</article>'
+            f'<article class="comparison-card"><div class="card-kicker">{_e(item.get("persona_id", "고객"))}</div>{_compact_pdf_value({key: value for key, value in item.items() if key != "persona_id"})}</article>'
             for item in data["comparison"] if isinstance(item, dict)
         )
-        extras = "".join(field(k, data.get(k)) for k in ("shared_problems", "differences", "priority_segment") if data.get(k))
+        extras = "".join(field(k, value) for k, value in data.items() if k != "comparison")
         extras = f'<div class="comparison-support"><h2>비교 결과와 우선순위</h2><div class="support-grid">{extras}</div></div>' if extras else ""
         return f'<div class="comparison-grid">{cards}</div>{extras}'
 

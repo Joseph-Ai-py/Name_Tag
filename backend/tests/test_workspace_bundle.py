@@ -131,3 +131,39 @@ def test_citation_identifier_survives_pdf_text_extraction():
     text = PdfReader(io.BytesIO(pdf)).pages[0].extract_text() or ""
     assert "QA-SECTION-09" in text, repr(text)
     assert "QA-SECTION-10" in text, repr(text)
+
+
+def test_populated_bundle_preserves_persona_comparison(tmp_path):
+    """Render the populated demo via the production bundle endpoint, including optional pages."""
+    import os
+    from pathlib import Path
+    from pypdf import PdfReader
+
+    fixture = Path(__file__).resolve().parents[2] / "work" / "nametag_25_report.json"
+    demo = json.loads(fixture.read_text(encoding="utf-8"))
+    brand = dict(demo["brand"])
+    for key in ("vibes", "keywords"):
+        brand[key] = ", ".join(brand[key])
+    pages = demo["pages"]
+    pages["09"]["source_ids"].append("QA-PERSONA-09")
+    workspace = {"brand": brand, "pages": pages, "brandCandidates": [], "selectedBrandInfo": None,
+                 "interviews": {}, "answers": {}, "conditional": {"17": True, "21": True}, "revision": 1}
+    response = asyncio.run(workspace_bundle({"workspace": workspace, "current_step": 5}))
+    output = Path(os.environ.get("NAMETAG_QA_ARTIFACT_DIR", str(tmp_path)))
+    output.mkdir(parents=True, exist_ok=True)
+    (output / "populated-demo-bundle.zip").write_bytes(response.body)
+    with zipfile.ZipFile(io.BytesIO(response.body)) as bundle:
+        pdf, raw = bundle.read("report.pdf"), bundle.read("report.json")
+        manifest = json.loads(bundle.read("manifest.json"))
+    assert manifest["pdf_sha256"] == hashlib.sha256(pdf).hexdigest()
+    assert manifest["json_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert manifest["page_ids"] == [f"{index:02d}" for index in range(25)]
+    comparison = json.loads(raw)["workspace"]["pages"]["09"]["data"]["comparison"]
+    assert comparison == pages["09"]["data"]["comparison"]
+    texts = [page.extract_text() or "" for page in PdfReader(io.BytesIO(pdf)).pages]
+    first = next(i for i, text in enumerate(texts) if "Persona Comparison" in text)
+    end = next(i for i, text in enumerate(texts[first + 1:], first + 1) if "Value Proposition" in text)
+    section = "".join("".join(texts[first:end]).split())
+    assert "QA-PERSONA-09" in section
+    for row in comparison:
+        assert "".join(row["segment_label"].split()) in section

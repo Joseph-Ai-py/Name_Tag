@@ -24,3 +24,15 @@ describe("Report page body emphasis", () => {
     expect(screen.getByText(/고객의/).textContent).not.toContain("**");
   });
 });
+
+it("displays each populated comparison row and the section citation", async () => {
+  const { readFileSync } = await import("node:fs");
+  const { resolve } = await import("node:path");
+  const fixture = JSON.parse(readFileSync(resolve(process.cwd(), "../work/nametag_25_report.json"), "utf8"));
+  const page = { ...fixture.pages["09"], source_ids: ["QA-PERSONA-09"] };
+  render(<ReportPageCards pages={{ "09": page }} pageIds={["09"]} onRegenerate={() => undefined} />);
+  for (const row of page.data.comparison) {
+    expect(screen.getByText(row.segment_label)).toBeTruthy();
+  }
+  expect(screen.getByText(/QA-PERSONA-09/)).toBeTruthy();
+});
