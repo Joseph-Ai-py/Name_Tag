@@ -135,6 +135,25 @@ async def generate_v2_pdf(req: ReportV2PdfRequest):
         raise HTTPException(status_code=500, detail=f"V2 PDF 생성 실패: {exc}") from exc
 
 
+def _finding_target(data: dict, finding: dict):
+    path = finding.get("fieldPath", [finding["field"]])
+    if not isinstance(path, list) or not path or len(path) > 60:
+        raise ValueError("invalid finding field path")
+    value = data
+    for key in path:
+        if isinstance(value, dict) and isinstance(key, str) and key in value:
+            value = value[key]
+        elif isinstance(value, list) and type(key) is int and 0 <= key < len(value):
+            value = value[key]
+        else:
+            raise ValueError("finding field path no longer exists")
+    if "fieldPath" in finding:
+        label = " › ".join(f"[{key + 1}]" if type(key) is int else key for key in path)
+        if finding["field"] != label:
+            raise ValueError("finding label does not match its field path")
+    return value
+
+
 # One validated snapshot produces both files, not two independently generated reports.
 @router.post("/workspace-bundle")
 async def workspace_bundle(payload: dict):
@@ -180,7 +199,7 @@ async def workspace_bundle(payload: dict):
             if not item["url"].startswith(("https://", "http://")):
                 raise ValueError("invalid source URL")
             target = pages.get(item["pageId"], {})
-            if target.get("data", {}).get(item["field"]) != item["claim"] or item["id"] not in target.get("source_ids", []):
+            if _finding_target(target.get("data", {}), item) != item["claim"] or item["id"] not in target.get("source_ids", []):
                 raise ValueError("approved finding no longer matches the report; review required")
             approved.append(item)
         ids = [item["id"] for item in approved]

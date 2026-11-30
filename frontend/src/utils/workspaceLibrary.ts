@@ -51,7 +51,9 @@ export function parseSnapshot(raw: string): Snapshot {
     if (!Array.isArray(a) || !a.every(x => object(x) && integer(x.question_id) && fields(x, ["question_text","selected_option","user_input"]))) throw new Error("Invalid answers");
   }
   if (w.research !== undefined && (!Array.isArray(w.research) || !w.research.every(x => object(x) &&
-      fields(x, ["id","url","publisher","excerpt","claim","pageId","field"]) && typeof x.approved === "boolean"))) throw new Error("Invalid research");
+      fields(x, ["id","url","publisher","excerpt","claim","pageId","field"]) && typeof x.approved === "boolean" &&
+      (x.fieldPath === undefined || (Array.isArray(x.fieldPath) && x.fieldPath.length > 0 &&
+        x.fieldPath.every(key => typeof key === "string" || integer(key))))))) throw new Error("Invalid research");
   const drafts = root.interviewSnapshots ?? {};
   if (!object(drafts) || !Object.values(drafts).every(x => object(x) &&
       (x.answers === undefined || strings(x.answers)) && (x.currentIndex === undefined || integer(x.currentIndex)) &&

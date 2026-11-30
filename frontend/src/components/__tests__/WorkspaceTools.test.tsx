@@ -15,7 +15,7 @@ it("requests only the chosen field and applies the proposed text after confirmat
   render(<WorkspaceTools state={state} pageIds={["00"]} disabled={false} onUpdate={update} dependentIds={() => []} />);
   fireEvent.click(screen.getByText("필드 편집 · 조사 근거 승인"));
   fireEvent.change(screen.getByLabelText("편집 페이지"), {target: {value: "00"}});
-  fireEvent.change(screen.getByLabelText("편집 필드"), {target: {value: "key_sentence"}});
+  fireEvent.change(screen.getByLabelText("편집 필드"), {target: {value: JSON.stringify(["key_sentence"])}});
   fireEvent.change(screen.getByLabelText("수정할 값"), {target: {value: "초안"}});
   fireEvent.click(screen.getByRole("button", {name: "AI 후보 생성"}));
   await waitFor(() => expect(screen.getByText("후보")).toBeTruthy());

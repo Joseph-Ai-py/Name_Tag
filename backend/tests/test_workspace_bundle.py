@@ -56,3 +56,22 @@ def test_reject_invalid_bundle(change):
     with pytest.raises(HTTPException) as error:
         asyncio.run(workspace_bundle(payload))
     assert error.value.status_code == 422
+
+
+def test_nested_finding_is_bound_to_the_exact_array_item():
+    payload = sample()
+    page = payload["workspace"]["pages"]["00"]
+    page["data"]["items"] = [{"text": "other"}, {"text": "QA edited claim"}]
+    finding = payload["workspace"]["research"][0]
+    finding.update(field="items › [2] › text", fieldPath=["items", 1, "text"])
+    assert asyncio.run(workspace_bundle(payload)).status_code == 200
+    finding["field"] = "wrong label"
+    with pytest.raises(HTTPException) as exc:
+        asyncio.run(workspace_bundle(payload))
+    assert exc.value.status_code == 422
+    finding["field"] = "items › [2] › text"
+    for index in (0, 2, -1, True, "1"):
+        finding["fieldPath"] = ["items", index, "text"]
+        with pytest.raises(HTTPException) as exc:
+            asyncio.run(workspace_bundle(payload))
+        assert exc.value.status_code == 422

@@ -22,7 +22,7 @@ export type BrandInfo = {
 
 export type ReportV2Workspace = {
   revision?: number;
-  research?: Array<{ id: string; url: string; publisher: string; excerpt: string; claim: string; pageId: string; field: string; approved: boolean }>;
+  research?: Array<{ id: string; url: string; publisher: string; excerpt: string; claim: string; pageId: string; field: string; fieldPath?: (string | number)[]; approved: boolean }>;
   brand: { brand_name: string; business_type: string; target: string; vibes: string; keywords: string };
   selectedBrandInfo: BrandInfo | null;
   brandCandidates: Array<BrandInfo & { id: number }>;

@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { editableFields, replaceField } from "../utils/reportFields";
+import { useMemo, useState } from "react";
 import { generateFieldCandidate } from "../api/client";
 import type { ReportV2Workspace } from "../store/brandStore";
 type Props = {
@@ -19,33 +20,37 @@ export function WorkspaceTools({ state, pageIds, disabled, onUpdate, dependentId
   const [publisher, setPublisher] = useState("");
   const [excerpt, setExcerpt] = useState("");
   const page = state.pages[pageId];
-  const current = page?.data[field];
+  const fields = useMemo(() => editableFields(page?.data || {}), [page]);
+  const selected = fields.find(item => JSON.stringify(item.path) === field);
+  const current = selected?.value;
+  const matchesField = (item: NonNullable<ReportV2Workspace["research"]>[number]) =>
+    item.pageId === pageId && JSON.stringify(item.fieldPath ?? [item.field]) === field;
   const revision = state.revision ?? 0;
   const [editRevision, setEditRevision] = useState(-1);
   const valid = typeof current === "string" && draft.trim() && editRevision === revision && !disabled && !busy;
   function apply(value: string, source?: { url: string; publisher: string; excerpt: string }) {
-    if (!valid || !value.trim()) return;
+    if (!selected || !valid || !value.trim()) return;
     const id = source ? "SRC-" + crypto.randomUUID() : "";
     onUpdate(previous => {
-      if ((previous.revision ?? 0) !== revision || previous.pages[pageId]?.data[field] !== current) return previous;
+      if ((previous.revision ?? 0) !== revision || previous.pages[pageId] !== page) return previous;
       const pages = { ...previous.pages };
       const old = pages[pageId];
-      pages[pageId] = { ...old, data: { ...old.data, [field]: value }, status: "to_validate",
-        source_ids: [...(old.source_ids || []).filter(sourceId => !(previous.research || []).some(item => item.id === sourceId && item.pageId === pageId && item.field === field)), ...(id ? [id] : [])] };
+      pages[pageId] = { ...old, data: replaceField(old.data, selected.path, value), status: "to_validate",
+        source_ids: [...(old.source_ids || []).filter(sourceId => !(previous.research || []).some(item => item.id === sourceId && matchesField(item))), ...(id ? [id] : [])] };
       for (const dep of dependentIds(pageId)) if (pages[dep]) pages[dep] = {
         ...pages[dep], status: "to_validate", validation_notes: [...(pages[dep].validation_notes || []), pageId + " 변경 후 재검토 필요"],
       };
-      const research = (previous.research || []).map(item => item.pageId === pageId && item.field === field ? { ...item, approved: false } : item);
-      return { ...previous, pages, research: source ? [...research, { id, ...source, claim: value, pageId, field, approved: true }] : research };
+      const research = (previous.research || []).map(item => matchesField(item) ? { ...item, approved: false } : item);
+      return { ...previous, pages, research: source ? [...research, { id, ...source, claim: value, pageId, field: selected.label, fieldPath: selected.path, approved: true }] : research };
     });
     setCandidate(null);
   }
   async function regenerate() {
-    if (!valid) return;
+    if (!valid || !selected) return;
     setBusy(true); setError(""); setCandidate(null);
     try {
       const { value } = await generateFieldCandidate(pageId, {
-        brand_name: state.brand.brand_name, field, current_value: String(current), draft,
+        brand_name: state.brand.brand_name, field: selected.label, current_value: String(current), draft,
       });
       if (typeof value !== "string" || !value.trim()) throw new Error("문자열 후보를 받지 못했습니다.");
       setCandidate({ value, revision, pageId, field });
@@ -58,11 +63,11 @@ export function WorkspaceTools({ state, pageIds, disabled, onUpdate, dependentId
     <select aria-label="편집 페이지" className={style} value={pageId} disabled={disabled || busy} onChange={e => { setPageId(e.target.value); setField(""); setDraft(""); setCandidate(null); }}>
       <option value="">페이지 선택</option>{pageIds.filter(id => state.pages[id]).map(id => <option key={id} value={id}>{id} {state.pages[id].title}</option>)}
     </select>
-    <select aria-label="편집 필드" className={style} value={field} disabled={disabled || busy} onChange={e => { setField(e.target.value); setDraft(String(page?.data[e.target.value] ?? "")); setEditRevision(revision); setCandidate(null); }}>
-      <option value="">필드 선택</option>{Object.entries(page?.data || {}).filter(([key,v]) => typeof v === "string" && !["brand_name","report_version","report_date"].includes(key)).map(([key]) => <option key={key}>{key}</option>)}
+    <select aria-label="편집 필드" className={style} value={field} disabled={disabled || busy} onChange={e => { setField(e.target.value); setDraft(fields.find(item => JSON.stringify(item.path) === e.target.value)?.value ?? ""); setEditRevision(revision); setCandidate(null); }}>
+      <option value="">필드 선택</option>{fields.map(item => <option key={JSON.stringify(item.path)} value={JSON.stringify(item.path)}>{item.label}</option>)}
     </select>
     {typeof current === "string" && <><p className="text-xs">현재 값: {current}</p>
-      <textarea aria-label="수정할 값" className={style} value={draft} onChange={e => setDraft(e.target.value)} />
+      <textarea aria-label="수정할 값" className={style} value={draft} disabled={busy || disabled} onChange={e => { setDraft(e.target.value); setCandidate(null); }} />
       {editRevision !== revision && <button className="btn-secondary" onClick={() => {setDraft(current);setEditRevision(revision);setCandidate(null);}}>최신 값 다시 불러오기</button>}
       <button className="btn-secondary mr-2" disabled={!valid} onClick={() => apply(draft)}>수정 적용</button>
       <button className="btn-secondary" disabled={!valid} onClick={() => void regenerate()}>AI 후보 생성</button>
