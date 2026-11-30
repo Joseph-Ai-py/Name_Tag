@@ -53,7 +53,7 @@ export function Generate() {
       <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
         <div className="space-y-6">
           {saveFailure && <div role="alert" className="rounded-xl border p-4">
-            <p>{saveFailure === "conflict" ? "다른 탭에서 저장본을 변경했습니다. 이 탭의 편집 내용은 자동 저장되지 않았습니다." : "브라우저 저장 공간이 가득 차 최근 편집 내용을 저장하지 못했습니다."} 새로고침하거나 복원하기 전에 현재 작업을 내려받으세요.</p>
+            <p>{saveFailure === "conflict" ? "다른 탭에서 저장본을 변경했습니다. 이 탭의 편집 내용은 자동 저장되지 않았습니다." : saveFailure === "unavailable" ? "브라우저에 접근할 수 없어 변경 내용을 저장하지 못했습니다." : "브라우저 저장 공간이 가득 차 최근 편집 내용을 저장하지 못했습니다."} 새로고침하거나 복원하기 전에 현재 작업을 내려받으세요.</p>
             <button type="button" className="btn-secondary px-3 py-2" onClick={() => saveWorkspaceDraft(report, currentStep)}>현재 작업 JSON 내려받기</button>
           </div>}
           <WorkspaceLibrary />

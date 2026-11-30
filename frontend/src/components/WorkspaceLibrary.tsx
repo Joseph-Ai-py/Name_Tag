@@ -22,7 +22,7 @@ export function WorkspaceLibrary() {
     {items.map(item=><div key={item.key} className="flex items-center gap-2"><span>{item.name} · {new Date(Number(item.key.split(":")[1].split("-")[0])).toLocaleString()}</span><button type="button" className="btn-secondary px-2 py-1" onClick={()=>{try{prepare(localStorage.getItem(item.key)||"");}catch(e){setMessage(String(e));}}}>복원 선택</button></div>)}
     {pending && <div className="rounded border p-3">
       <p>복원 대상: {pending.snapshot.workspace.brand.brand_name || "이름 없는 브랜드"} · {Object.keys(pending.snapshot.workspace.pages).length}페이지</p>
-      <button type="button" className="btn-primary px-3 py-2" onClick={()=>{try{restore(localStorage,pending.snapshot,pending.expected,id());window.location.reload();}catch(e){setMessage(String(e));setItems(listArchives(localStorage));}}}>현재 작업 백업 후 복원</button>
+      <button type="button" className="btn-primary px-3 py-2" onClick={async ()=>{try{await restore(localStorage,pending.snapshot,pending.expected,id());window.location.reload();}catch(e){setMessage(String(e));setItems(listArchives(localStorage));}}}>현재 작업 백업 후 복원</button>
       <button type="button" className="btn-secondary px-3 py-2" onClick={()=>setPending(null)}>취소</button>
     </div>}
     {message && <p role="status">{message}</p>}

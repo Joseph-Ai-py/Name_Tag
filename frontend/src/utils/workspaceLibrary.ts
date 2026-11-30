@@ -1,3 +1,4 @@
+import { withWorkspaceLock } from "./workspaceLock";
 import type { BrandStore, ReportV2Workspace } from "../store/brandStore";
 
 export const ACTIVE_KEY = "nametag-v1-workspace";
@@ -69,16 +70,18 @@ export function archive(storage: Storage, snapshot: Snapshot, id: string): strin
   if (storage.getItem(key) !== raw) throw new Error("Archive verification failed");
   return key;
 }
-export function restore(storage: Storage, snapshot: Snapshot, expectedActive: string | null, backupId: string): void {
+export function restore(storage: Storage, snapshot: Snapshot, expectedActive: string | null, backupId: string) {
   const safe = parseSnapshot(JSON.stringify(snapshot));
-  if (storage.getItem(ACTIVE_KEY) !== expectedActive) throw new Error("Workspace changed in another tab; reload before restoring");
-  if (expectedActive !== null) {
-    const old = JSON.parse(expectedActive);
-    if (old.version !== 1 || !object(old.state)) throw new Error("Active data format unknown; export it before restoring");
-    archive(storage, parseSnapshot(JSON.stringify({schema_version:1, workspace:old.state.reportV2, currentStep:old.state.currentStep, interviewSnapshots:old.state.interviewSnapshots})), backupId);
-  }
-  if (storage.getItem(ACTIVE_KEY) !== expectedActive) throw new Error("Workspace changed during backup; reload before restoring");
-  storage.setItem(ACTIVE_KEY, JSON.stringify({version:1, state:{reportV2:safe.workspace,currentStep:safe.currentStep,interviewSnapshots:safe.interviewSnapshots}}));
+  return withWorkspaceLock(() => {
+    if (storage.getItem(ACTIVE_KEY) !== expectedActive) throw new Error("Workspace changed in another tab; reload before restoring");
+    if (expectedActive !== null) {
+      const old = JSON.parse(expectedActive);
+      if (old.version !== 1 || !object(old.state)) throw new Error("Active data format unknown; export it before restoring");
+      archive(storage, parseSnapshot(JSON.stringify({schema_version:1, workspace:old.state.reportV2, currentStep:old.state.currentStep, interviewSnapshots:old.state.interviewSnapshots})), backupId);
+    }
+    if (storage.getItem(ACTIVE_KEY) !== expectedActive) throw new Error("Workspace changed during backup; reload before restoring");
+    storage.setItem(ACTIVE_KEY, JSON.stringify({version:1, state:{reportV2:safe.workspace,currentStep:safe.currentStep,interviewSnapshots:safe.interviewSnapshots}}));
+  });
 }
 export function listArchives(storage: Storage): Array<{key:string; name:string}> {
   const result: Array<{key:string; name:string}> = [];
