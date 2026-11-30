@@ -312,3 +312,20 @@ def test_v2_harness_uses_v2_system_instruction(monkeypatch) -> None:
 
     assert captured["prompt"] == "V2 prompt"
     assert "NAME TAG V2" in captured["system_instruction"]
+
+
+def test_page_citations_preserved_in_both_renderers_including_cover_and_09():
+    pages = {
+        "00": {"title": "Cover", "data": {"brand_name": "Fixture"}, "source_ids": ["cover-source"]},
+        "09": {"title": "Comparison", "data": {}, "source_ids": ["comparison-source", "<unsafe>"]},
+        "10": {"title": "Value", "data": {}, "source_ids": []},
+    }
+    for render in (build_report_v2_html, build_report_v2_compact_html):
+        html = render(pages)
+        cover, rest = html.split("</section>", 1)
+        comparison, other = rest.split("</section>", 1)
+        assert "출처 ID · cover-source" in cover
+        assert "comparison-source, &lt;unsafe&gt;" in comparison
+        assert "cover-source" not in comparison
+        assert "comparison-source" not in other
+        assert "<unsafe>" not in html

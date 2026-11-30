@@ -159,6 +159,10 @@ export const generateReportV2Interview = (interviewId: string, context: unknown)
 export const generateReportV2Page = (pageId: string, payload: unknown) =>
   apiPost(`/report-v2/pages/${encodeURIComponent(pageId)}`, payload);
 
+export const generateFieldCandidate = (pageId: string, payload: {
+  brand_name: string; field: string; current_value: string; draft: string;
+}): Promise<{ value: string }> => apiPost(`/report-v2/pages/${encodeURIComponent(pageId)}/field-candidate`, payload);
+
 export async function downloadReportV2Pdf(
   pages: Record<string, ReportV2Page>,
   brandName: string,
@@ -300,4 +304,23 @@ export async function generatePDF(brandInfo: any, dataA: any, dataB: any, dataC:
     apiLogger.error("PDF 생성/다운로드 중 오류", error);
     throw error;
   }
+}
+
+// Explicit search only; avoid logging the user's research query.
+export type QuickResearchSource = { doi: string; title: string; publisher: string; url: string; approved: false; verification: "metadata_only" };
+export async function searchQuickResearch(query: string): Promise<QuickResearchSource[]> {
+  const q = query.trim();
+  if (q.length < 3 || q.length > 300) throw new Error("검색어는 3~300자여야 합니다.");
+  const response = await fetch(`${BASE_URL}/report-v2/quick-research`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q }),
+  });
+  if (!response.ok) throw new Error("외부 자료 검색 실패 (HTTP " + response.status + ")");
+  const result = await response.json();
+  if (result.provider !== "Crossref" || result.verification !== "metadata_only" ||
+      !Array.isArray(result.sources) || result.sources.length > 5 ||
+      !result.sources.every((s: QuickResearchSource) => s && typeof s.doi === "string" &&
+        typeof s.title === "string" && typeof s.publisher === "string" && typeof s.url === "string" &&
+        s.url.startsWith("https://doi.org/") && s.approved === false && s.verification === "metadata_only"))
+    throw new Error("외부 검색 결과 형식이 올바르지 않습니다.");
+  return result.sources;
 }
