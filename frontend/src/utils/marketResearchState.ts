@@ -100,7 +100,7 @@ function validateReview(value:unknown,e:Record<string,unknown>):boolean {
     const reviewed=r.candidate as Record<string,unknown>;
     if(!["excerpt","finding","limitation"].every(k=>reviewed[k]===c[k]))return false;
     const dimensions=verdictKeys.map(k=>r[k]);
-    if(!dimensions.every(v=>["supported","contradicted","insufficient"].includes(String(v))))return false;
+    if(!dimensions.every(v=>typeof v==="string"&&["supported","contradicted","insufficient"].includes(v)))return false;
     const expected=dimensions.includes("contradicted")?"contradicted":e.truncated||dimensions.includes("insufficient")?"insufficient":"review_supported";
     return r.status===expected;
   });
