@@ -1,4 +1,4 @@
-import type { ReportV2Workspace } from "../store/brandStore";
+import { useBrandStore, type ReportV2Workspace } from "../store/brandStore";
 const base = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -7,7 +7,7 @@ function download(blob: Blob, filename: string) {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 export function saveWorkspaceDraft(workspace: ReportV2Workspace, currentStep: number) {
-  download(new Blob([JSON.stringify({ schema_version: 1, workspace, currentStep }, null, 2)], { type: "application/json" }), "nametag-draft-r" + (workspace.revision ?? 0) + ".json");
+  download(new Blob([JSON.stringify({ schema_version: 1, workspace, currentStep, interviewSnapshots: useBrandStore.getState().interviewSnapshots }, null, 2)], { type: "application/json" }), "nametag-draft-r" + (workspace.revision ?? 0) + ".json");
 }
 export async function exportWorkspaceBundle(workspace: ReportV2Workspace, currentStep: number) {
   const snapshot = JSON.parse(JSON.stringify(workspace)) as ReportV2Workspace;

@@ -8,6 +8,7 @@ import { SectionC } from "./SectionC";
 import { SectionDE } from "./SectionDE";
 import { Preview } from "./Preview";
 import { useBrandStore } from "../store/brandStore";
+import { WorkspaceLibrary } from "../components/WorkspaceLibrary";
 
 const steps = [
   { label: "01", title: "브랜드 기초" },
@@ -48,6 +49,7 @@ export function Generate() {
       <Header />
       <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
         <div className="space-y-6">
+          <WorkspaceLibrary />
           <ProgressBar currentStep={currentStep} steps={steps} stepDetails={stepDetails} onStepChange={setCurrentStep} />
           {page}
           <div className="flex justify-between gap-3 rounded-2xl border border-stone-200 bg-white/80 p-4">

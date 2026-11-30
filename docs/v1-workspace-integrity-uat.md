@@ -9,3 +9,7 @@ Base: 6b13db6. Use a separate branch. Do not merge until CI and UAT are recorded
 5. Negative tests: mismatch cover brand, stale approved claim, missing required keys, missing calculated values, corrupt storage, quota, stale tabs, different brands. Record failures. These are release blockers, not claimed solved.
 
 Scope limitations: browser-local single workspace only; no account/brand list, cross-tab conflict protection, draft import, nested fields, true field-specific AI request, automatic external retrieval, or complete page-level citation renderer. No claim of production readiness.
+
+## NT-V1-IMPORT-01 — 2026-11-30 KST
+Plan: safe local snapshots before restore; preserve active state on invalid file/changed storage; accept draft and bundle JSON step keys. Chosen over a server database to avoid authentication changes. Rollback: revert this commit on the feature branch. Acceptance: distinct archived brands, explicit confirmation, restore backup, reject malformed JSON and changed storage; browser UAT still required.
+Implementation: workspaceLibrary.ts, WorkspaceLibrary.tsx, Generate.tsx, workspaceExport.ts and five unit tests. Manual snapshots, not full automatic per-brand autosave; concurrent storage check is best-effort, not atomic multi-tab protection. CI and UAT pending at commit time; no new PDF produced. Notion Main-scoped search returned no results; sync this log when project access is confirmed. Next: CI, browser restore/UAT, quota and ongoing multi-tab write protection; then nested field API.
