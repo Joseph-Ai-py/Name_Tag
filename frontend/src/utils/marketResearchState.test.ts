@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { addResearchRun, finishResearchRun, validateResearchRuns, type ResearchRun } from "./marketResearchState";
+import { addResearchRun, finishResearchRun, addMarketEvidence, validateResearchRuns, type ResearchRun } from "./marketResearchState";
 import { parseSnapshot } from "./workspaceLibrary";
 import { useBrandStore } from "../store/brandStore";
-import type { MarketDiscovery } from "../api/client";
+import type { MarketDiscovery, MarketEvidence } from "../api/client";
 
 const base=useBrandStore.getState().reportV2;
 const brand={...base.brand,business_type:"coffee",target:"students"};
@@ -44,5 +44,33 @@ describe("market research checkpoint",()=>{
     for(let i=0;i<10;i++)current=addResearchRun(current,brand,{...run,id:"run"+i}) as typeof workspace;
     expect(current.marketResearchRuns).toHaveLength(10);
     expect(addResearchRun(current,brand,{...run,id:"extra"})).toBe(current);
+  });
+});
+
+
+describe("abstract evidence checkpoint",()=>{
+  const abstract="The sample included 250 adult customers in one city.";
+  const evidence:MarketEvidence={source_id:id,doi:result.sources[0].doi,question:q,provider:"Crossref",collected_at:createdAt,abstract,abstract_sha256:"a".repeat(64),truncated:false,approved:false,report_ready:false,status:"review_required",findings:[{excerpt:abstract,finding:"250 adults",limitation:"One city"}]};
+  const collected=finishResearchRun(addResearchRun(workspace,brand,run),brand,run,result);
+  const active=collected.marketResearchRuns![0];
+  it("round trips evidence without promoting it to approved report research",()=>{
+    const next=addMarketEvidence(collected,brand,active,evidence);
+    const restored=parseSnapshot(JSON.stringify({schema_version:1,workspace:next,currentStep:3}));
+    expect(restored.workspace.marketResearchRuns?.[0].evidence).toEqual([evidence]);
+    expect(restored.workspace.research).toEqual(workspace.research);
+  });
+  it("rejects unrelated excerpts and source/question links",()=>{
+    for(const bad of [{...evidence,findings:[{...evidence.findings[0],excerpt:"Unrelated fabricated sentence"}]},{...evidence,source_id:"DISC-"+"b".repeat(64)},{...evidence,question:{...q,query:"different query"}}]){
+      expect(addMarketEvidence(collected,brand,active,bad)).toBe(collected);
+    }
+  });
+  it("rejects stale writes and duplicate analysis",()=>{
+    const next=addMarketEvidence(collected,brand,active,evidence);
+    expect(addMarketEvidence(next,brand,active,evidence)).toBe(next);
+    expect(addMarketEvidence(next,brand,next.marketResearchRuns![0],evidence)).toBe(next);
+  });
+  it("rejects imported automatic approval",()=>{
+    const invalid={...active,evidence:[{...evidence,approved:true}]};
+    expect(validateResearchRuns([invalid])).toBe(false);
   });
 });

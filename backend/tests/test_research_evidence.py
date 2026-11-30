@@ -63,3 +63,17 @@ def test_fabricated_quote_rejected():
     with patch("backend.services.research_evidence.fetch_abstract",return_value={"text":TEXT,"truncated":False}), patch("backend.services.research_evidence.request_gemini_with_schema",return_value={"findings":[{"excerpt":"A made-up finding from nowhere","finding":"invented","limitation":"unknown"}]}):
         with pytest.raises(ValueError,match="not in"):
             extract_evidence(request())
+
+
+@pytest.mark.parametrize("finding", ["500 adults", "250 adults in 2025", "25.0 adults"])
+def test_unsupported_numeric_claim_rejected(finding):
+    with patch("backend.services.research_evidence.fetch_abstract",return_value={"text":TEXT,"truncated":False}), patch("backend.services.research_evidence.request_gemini_with_schema",return_value={"findings":[{"excerpt":TEXT,"finding":finding,"limitation":"One city"}]}):
+        with pytest.raises(ValueError,match="unsupported numeric"):
+            extract_evidence(request())
+
+
+def test_number_elsewhere_in_abstract_is_not_evidence_for_excerpt():
+    text=TEXT+" A different study included 500 adults."
+    with patch("backend.services.research_evidence.fetch_abstract",return_value={"text":text,"truncated":False}), patch("backend.services.research_evidence.request_gemini_with_schema",return_value={"findings":[{"excerpt":TEXT,"finding":"500 adults","limitation":"One city"}]}):
+        with pytest.raises(ValueError,match="unsupported numeric"):
+            extract_evidence(request())
