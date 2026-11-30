@@ -252,7 +252,7 @@ PAGE_TASKS = {
     "07": "서로 다른 고객 유형 P1/P2를 생성한다. 이 페이지의 persona_id는 정확히 P1, P2로 고정한다. 각 페르소나는 공통 페르소나 필드를 모두 포함한다.",
     "08": "P3/P4를 P1/P2의 복제 없이 생성한다. 이 페이지의 persona_id는 정확히 P3, P4로 고정한다. 목표·상황·문제·행동이 구별되어야 한다.",
     "09": "P1~P4를 동일한 비교 기준으로 비교하고 우선 공략 고객과 근거를 제안한다. comparison 항목마다 persona_id와 기준별 점수·근거·evidence_type을 연결한다.",
-    "10": 'P1~P4 각각의 독립 VPC를 생성한다. 각 persona_vpcs 항목은 persona_id, customer_jobs, pains, gains, products_services, pain_relievers, gain_creators를 포함한다. value_fit_inputs는 반드시 객체이며 P1~P4 키 각각 아래에 S/F/I/A/P/G/D/C 키를 둔다. 각 factor 값은 score(0~100 숫자)와 reasoning(근거 문자열)을 가진 객체다. 예시 구조: {"P1":{"S":{"score":0,"reasoning":"근거 부족으로 검증 필요"},"F":{"score":0,"reasoning":"근거 부족으로 검증 필요"},"I":{"score":0,"reasoning":"근거 부족으로 검증 필요"},"A":{"score":0,"reasoning":"근거 부족으로 검증 필요"},"P":{"score":0,"reasoning":"근거 부족으로 검증 필요"},"G":{"score":0,"reasoning":"근거 부족으로 검증 필요"},"D":{"score":0,"reasoning":"근거 부족으로 검증 필요"},"C":{"score":0,"reasoning":"근거 부족으로 검증 필요"}}}. P2~P4도 같은 구조를 제공한다. X=0.35S+0.25F+0.25I+0.15A, Y=0.35P+0.30G+0.20D+0.15C를 적용할 입력을 반환하되 좌표와 사분면은 계산하지 않는다.',
+    "10": 'P1~P4 각각의 독립 VPC를 생성한다. 각 persona_vpcs 항목은 persona_id, customer_jobs, pains, gains, products_services, pain_relievers, gain_creators를 포함한다. value_fit_inputs는 반드시 객체이며 P1~P4 키 각각 아래에 S/F/I/A/P/G/D/C 키를 둔다. 각 factor 값은 score(0~100 숫자)와 reasoning(근거 문자열)을 가진 객체다. 자료 부족 상태에서는 미측정 score를 null로 두고 필요한 자료를 reasoning에 명시한다. 실제 측정한 0점만 숫자 0으로 기록한다. 예시 구조: {"P1":{"S":{"score":null,"reasoning":"근거 부족으로 검증 필요"},"F":{"score":null,"reasoning":"근거 부족으로 검증 필요"},"I":{"score":null,"reasoning":"근거 부족으로 검증 필요"},"A":{"score":null,"reasoning":"근거 부족으로 검증 필요"},"P":{"score":null,"reasoning":"근거 부족으로 검증 필요"},"G":{"score":null,"reasoning":"근거 부족으로 검증 필요"},"D":{"score":null,"reasoning":"근거 부족으로 검증 필요"},"C":{"score":null,"reasoning":"근거 부족으로 검증 필요"}}}. P2~P4도 같은 구조를 제공한다. X=0.35S+0.25F+0.25I+0.15A, Y=0.35P+0.30G+0.20D+0.15C를 적용할 입력을 반환하되 좌표와 사분면은 계산하지 않는다.',
     "11": "3C, Porter 5 Forces, KSF를 출처와 함께 분석한다.",
     "12": "TAM/SAM/SOM을 고객 수와 연간 고객당 매출의 근거 있는 산식으로 작성한다. 근거 부족 시 insufficient_data로 표시한다.",
     "13": "직접·간접 경쟁사와 대체재를 구분해 3~5개 우선 분석하고, 각 기업에 변경하지 않을 competitor_id를 부여하며 사실별 출처 ID를 연결한다.",
@@ -633,10 +633,13 @@ def apply_backend_calculations(page_id: str, result: dict[str, Any]) -> dict[str
                 factor_id: value.get("score") if isinstance(value, dict) else value
                 for factor_id, value in factor_values.items()
             }
+            if result.get("status") == "insufficient_data" and None in scores.values():
+                continue
             coordinates[persona_id] = calculate_vpc_coordinates(scores)
         data["computed_coordinates"] = coordinates
         for vpc in data.get("persona_vpcs", []):
             persona_id = str(vpc.get("persona_id"))
+            vpc.pop("computed_coordinates", None)
             if persona_id in coordinates:
                 vpc["computed_coordinates"] = coordinates[persona_id]
     elif page_id == "05":
@@ -644,6 +647,9 @@ def apply_backend_calculations(page_id: str, result: dict[str, Any]) -> dict[str
         coordinate_map: dict[str, dict[str, float]] = {}
         for entity in data.get("entities", []):
             factor_scores = {str(item["factor_id"]): item for item in entity.get("factor_scores", [])}
+            if result.get("status") == "insufficient_data" and any(item.get("score") is None for item in factor_scores.values()):
+                entity.pop("computed_coordinates", None)
+                continue
             computed: dict[str, float] = {}
             for axis_id, coordinate_key in (("axis_x", "x"), ("axis_y", "y")):
                 factors = axes[axis_id].get("evaluation_factors", [])
@@ -763,7 +769,8 @@ def validate_page_result(
                     errors.append("each positioning entity must score every shared factor exactly once")
                 for factor_score in factor_scores:
                     score = factor_score.get("score")
-                    if not isinstance(score, (int, float)) or not 0 <= score <= 100:
+                    unmeasured = result.get("status") == "insufficient_data" and isinstance(factor_score, dict) and "score" in factor_score and score is None
+                    if not unmeasured and (type(score) not in (int, float) or not 0 <= score <= 100):
                         errors.append("positioning factor scores must be between 0 and 100")
                     if not factor_score.get("reasoning"):
                         errors.append("positioning factor scores need reasoning")
@@ -823,7 +830,8 @@ def validate_page_result(
                 continue
             for factor_id, score_data in factors.items():
                 score = score_data.get("score") if isinstance(score_data, dict) else score_data
-                if not isinstance(score, (int, float)) or not 0 <= score <= 100:
+                unmeasured = result.get("status") == "insufficient_data" and isinstance(score_data, dict) and "score" in score_data and score is None
+                if not unmeasured and (type(score) not in (int, float) or not 0 <= score <= 100):
                     errors.append(f"{persona_id}.{factor_id} score must be 0–100")
                 if isinstance(score_data, dict) and not score_data.get("reasoning"):
                     errors.append(f"{persona_id}.{factor_id} needs reasoning")
