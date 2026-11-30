@@ -346,7 +346,7 @@ def _page_citations(page: dict[str, Any]) -> str:
     ids = page.get("source_ids") or []
     if not ids:
         return ""
-    return ('<div class="page-citations" style="font-size:9pt; margin:2mm 0; overflow-wrap:anywhere">'
+    return ('<div class="page-citations" style="font-family:DejaVu Sans, sans-serif; font-size:9pt; margin:2mm 0; overflow-wrap:anywhere">'
             f'출처 ID · {_e(", ".join(map(str, ids)))}</div>')
 
 

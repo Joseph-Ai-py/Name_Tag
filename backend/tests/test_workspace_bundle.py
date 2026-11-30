@@ -102,6 +102,8 @@ def test_full_renderer_physical_pdf_and_bundle_artifacts(tmp_path, monkeypatch):
         json.dumps(pages, ensure_ascii=False, indent=2), encoding="utf-8")
     reader = PdfReader(io.BytesIO(pdf))
     texts = [page.extract_text() or "" for page in reader.pages]
+    (output / "synthetic-extracted-text.json").write_text(
+        json.dumps(texts, ensure_ascii=False, indent=2), encoding="utf-8")
     locations = {key: [i + 1 for i, text in enumerate(texts)
                        if "QA-SECTION-" + key in text] for key in REPORT_PAGE_ORDER}
     (output / "synthetic-render-check.json").write_text(json.dumps({
@@ -118,3 +120,14 @@ def test_full_renderer_physical_pdf_and_bundle_artifacts(tmp_path, monkeypatch):
     assert len({indices[0] for indices in locations.values()}) == 25, locations
     assert [locations[key][0] for key in REPORT_PAGE_ORDER] == sorted(
         locations[key][0] for key in REPORT_PAGE_ORDER)
+
+
+def test_citation_identifier_survives_pdf_text_extraction():
+    from pypdf import PdfReader
+    from weasyprint import HTML
+    from backend.pdf.report_v2_pdf import _page_citations
+    html = _page_citations({"source_ids": ["QA-SECTION-09", "QA-SECTION-10"]})
+    pdf = HTML(string=html).write_pdf()
+    text = PdfReader(io.BytesIO(pdf)).pages[0].extract_text() or ""
+    assert "QA-SECTION-09" in text, repr(text)
+    assert "QA-SECTION-10" in text, repr(text)
