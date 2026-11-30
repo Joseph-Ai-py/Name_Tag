@@ -29,10 +29,10 @@ export function validateResearchRuns(value:unknown): value is ResearchRun[] {
       str(x.url,4000,1)&&x.url.startsWith("https://doi.org/")&&x.approved===false&&x.verification==="metadata_only"&&
       x.provider==="Crossref"&&time(x.collected_at)))return false;
     const ids=d.sources.map(x=>x.id);
-    if(!unique(ids))return false;
+    if(!unique(ids)||!unique(d.sources.map(x=>x.doi.toLowerCase())))return false;
     const validAttempts=d.attempts.every((a,i)=>object(a)&&a.page_id===questions[i].page_id&&a.field===questions[i].field&&
       a.question===questions[i].question&&a.query===questions[i].query&&a.provider==="Crossref"&&time(a.collected_at)&&
-      ["failed","empty","metadata_only"].includes(String(a.status))&&Array.isArray(a.source_ids)&&a.source_ids.length<=5&&
+      typeof a.status==="string"&&["failed","empty","metadata_only"].includes(a.status)&&Array.isArray(a.source_ids)&&a.source_ids.length<=5&&
       unique(a.source_ids)&&a.source_ids.every(x=>ids.includes(x))&&
       (a.status==="metadata_only"?a.source_ids.length>0:a.source_ids.length===0));
     if(!validAttempts)return false;

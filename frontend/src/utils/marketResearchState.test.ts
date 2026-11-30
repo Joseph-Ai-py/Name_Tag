@@ -121,3 +121,10 @@ describe("semantic review checkpoint",()=>{
     expect(validateResearchRuns([{...active,evidence:[{...evidence,truncated:true,review}]}])).toBe(false);
   });
 });
+
+ it("rejects coerced search status and duplicate DOI identities in restored checkpoints",()=>{
+  for(const status of [["failed"],["empty"],["metadata_only"]]){
+    expect(validateResearchRuns([{...run,result:{...result,attempts:[{...result.attempts[0],status,source_ids:[]}]}}])).toBe(false);
+  }
+  expect(validateResearchRuns([{...run,result:{...result,sources:[result.sources[0],{...result.sources[0],id:"DISC-"+"b".repeat(64)}]}}])).toBe(false);
+ });
