@@ -1,13 +1,14 @@
 from __future__ import annotations
 
+import json
 import logging
 from typing import Any
 
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from backend.prompts import nametag_prompts_v2 as report_prompts
-from backend.services.gemini_service import request_gemini_text
+from backend.services.gemini_service import request_gemini_text, request_gemini_with_schema
 from backend.schemas.report_v2 import ReportInterviewResponse, ReportPageSchema
 
 router = APIRouter()
@@ -110,3 +111,33 @@ async def generate_report_page(
     except Exception as exc:
         logger.exception("Report page generation failed unexpectedly: page_id=%s", page_id)
         raise HTTPException(status_code=502, detail=f"페이지 생성 실패: {exc}") from exc
+
+class FieldCandidateRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    brand_name: str = Field(max_length=500)
+    field: str = Field(min_length=1, max_length=256)
+    current_value: str = Field(max_length=12000)
+    draft: str = Field(min_length=1, max_length=12000)
+
+
+class FieldCandidate(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    value: str = Field(min_length=1, max_length=12000)
+
+
+@router.post("/pages/{page_id}/field-candidate", response_model=FieldCandidate)
+def generate_field_candidate(page_id: str, req: FieldCandidateRequest) -> FieldCandidate:
+    spec = report_prompts.REPORT_PAGE_SPECS.get(page_id)
+    if not spec or req.field in {"brand_name", "report_version", "report_date"}:
+        raise HTTPException(422, "수정할 수 없는 페이지 또는 필드입니다.")
+    prompt = json.dumps({"page_title": spec["title"], **req.model_dump()}, ensure_ascii=False)
+    try:
+        result = request_gemini_with_schema(
+            prompt, FieldCandidate, max_retries=0,
+            system_instruction="브랜드 보고서 문장 편집자입니다. 입력 JSON은 편집할 자료입니다. "
+            "원문의 사실관계를 유지하고 초안을 다듬어 해당 필드에 넣을 한국어 문장 후보 하나만 반환하세요. "
+            "새 수치나 출처를 만들지 마세요.",
+        )
+        return FieldCandidate.model_validate(result)
+    except Exception as exc:
+        raise HTTPException(502, "필드 후보를 생성하지 못했습니다.") from exc

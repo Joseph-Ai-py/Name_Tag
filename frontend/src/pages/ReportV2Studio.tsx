@@ -320,7 +320,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       {!readyPageIds.length && !hasUnappliedBrandChanges && <p className="rounded-xl border border-dashed border-light-border p-4 text-sm leading-6 text-light-text/70 dark:border-dark-border dark:text-dark-text/70">현재 단계에서 바로 생성할 페이지가 없습니다. 위 단계에서 필요한 보고서와 인터뷰를 완료하면 다음 페이지가 열립니다.</p>}
       {renderResults()}
       <WorkspaceTools state={state} pageIds={activePageIds} disabled={Boolean(busy) || hasUnappliedBrandChanges}
-        context={context} onUpdate={setState} dependentIds={(id) => [...pagesInvalidatedByRoots([id], meta?.page_specs)].filter((x) => x !== id)} />
+        onUpdate={setState} dependentIds={(id) => [...pagesInvalidatedByRoots([id], meta?.page_specs)].filter((x) => x !== id)} />
     </section>
 
     {section === "review" && <div className="grid gap-6 xl:grid-cols-2"><PdfVariableSidebar pages={state.pages} busy={Boolean(busy) || hasUnappliedBrandChanges} onChange={updatePage} /><PdfPreviewSidebar brand={state.brand} pages={state.pages} /></div>}

@@ -45,3 +45,9 @@ Work: Vitest 15/15, production build passed, Chromium E2E 2/2. The new test hold
 ## NT-V1-RECOVERY-02 · 2026-11-30 09:39 KST
 
 Parent 0a1b45f, PR #6. Three regressions reproduced overwrites after loading malformed JSON, a future version, or invalid workspace data. Hydration now reuses the restore validator, hydrates only recognized state fields and blocks all persisted writes/deletes when validation fails. Generate exposes both original raw download and recovery JSON for current edits. Roll back by reverting this change. Work Vitest 18/18, build passed. Chromium regression covers original Unicode data download. Existing user UAT and scoped Notion sync remain pending. Next: field-specific AI candidates and nested edits.
+
+## NT-V1-FIELD-01 · 2026-11-30 09:41 KST
+
+Parent 00296ac, PR #6. Plan: replace full-page regeneration in the review editor with a bounded single-field request. The request contains only brand name, field name, current text and proposed edit. A sync FastAPI endpoint validates page/protected fields, calls the existing provider with zero retries and returns a validated single value. WorkspaceTools only applies it on user confirmation with the existing revision check. No new provider, credentials or live invocation. Roll back by reverting API and client together.
+
+Work: three backend regressions first failed before implementation; full pytest 49/49, Vitest 19/19 including candidate preview/selection, production build passed. Provider was mocked; live result quality and user UAT remain unverified. [Previous lock CI](https://github.com/Joseph-Ai-py/Name_Tag/actions/runs/46330065169) passed. Next: nested strings in arrays and objects, citation matching and stale path tests. Sync scoped Notion logs when destination becomes available.

@@ -159,6 +159,10 @@ export const generateReportV2Interview = (interviewId: string, context: unknown)
 export const generateReportV2Page = (pageId: string, payload: unknown) =>
   apiPost(`/report-v2/pages/${encodeURIComponent(pageId)}`, payload);
 
+export const generateFieldCandidate = (pageId: string, payload: {
+  brand_name: string; field: string; current_value: string; draft: string;
+}): Promise<{ value: string }> => apiPost(`/report-v2/pages/${encodeURIComponent(pageId)}/field-candidate`, payload);
+
 export async function downloadReportV2Pdf(
   pages: Record<string, ReportV2Page>,
   brandName: string,

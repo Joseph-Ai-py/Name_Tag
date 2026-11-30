@@ -1,15 +1,14 @@
 import { useState } from "react";
-import { generateReportV2Page, type ReportV2Page } from "../api/client";
+import { generateFieldCandidate } from "../api/client";
 import type { ReportV2Workspace } from "../store/brandStore";
 type Props = {
   state: ReportV2Workspace;
   pageIds: string[];
   disabled: boolean;
-  context: unknown;
   onUpdate: (updater: (current: ReportV2Workspace) => ReportV2Workspace) => void;
   dependentIds: (id: string) => string[];
 };
-export function WorkspaceTools({ state, pageIds, disabled, context, onUpdate, dependentIds }: Props) {
+export function WorkspaceTools({ state, pageIds, disabled, onUpdate, dependentIds }: Props) {
   const [pageId, setPageId] = useState("");
   const [field, setField] = useState("");
   const [draft, setDraft] = useState("");
@@ -45,8 +44,9 @@ export function WorkspaceTools({ state, pageIds, disabled, context, onUpdate, de
     if (!valid) return;
     setBusy(true); setError(""); setCandidate(null);
     try {
-      const result = await generateReportV2Page(pageId, { context, regenerate: true, conditional_decisions: state.conditional }) as { page: ReportV2Page };
-      const value = result.page?.data[field];
+      const { value } = await generateFieldCandidate(pageId, {
+        brand_name: state.brand.brand_name, field, current_value: String(current), draft,
+      });
       if (typeof value !== "string" || !value.trim()) throw new Error("문자열 후보를 받지 못했습니다.");
       setCandidate({ value, revision, pageId, field });
     } catch (e) { setError(String(e)); } finally { setBusy(false); }
@@ -54,7 +54,7 @@ export function WorkspaceTools({ state, pageIds, disabled, context, onUpdate, de
   const style = "w-full rounded border p-2 text-sm text-stone-900";
   return <details className="rounded-xl border p-4 space-y-3">
     <summary className="font-bold">필드 편집 · 조사 근거 승인</summary>
-    <p className="text-xs">문자열 필드만 지원합니다. 후보 생성은 기존 페이지 API를 사용하며 선택 전 원본을 변경하지 않습니다.</p>
+    <p className="text-xs">문자열 필드만 지원합니다. AI는 선택한 필드의 원문과 수정안을 바탕으로 문장 후보 하나를 제안합니다. 후보를 선택하면 적용됩니다.</p>
     <select aria-label="편집 페이지" className={style} value={pageId} disabled={disabled || busy} onChange={e => { setPageId(e.target.value); setField(""); setDraft(""); setCandidate(null); }}>
       <option value="">페이지 선택</option>{pageIds.filter(id => state.pages[id]).map(id => <option key={id} value={id}>{id} {state.pages[id].title}</option>)}
     </select>
