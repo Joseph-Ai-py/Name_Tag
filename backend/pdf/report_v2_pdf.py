@@ -341,6 +341,15 @@ def _render_structured_data(data: dict[str, Any]) -> str:
     return content or '<div class="empty-state">이 페이지에 표시할 데이터가 없습니다.</div>'
 
 
+def _page_citations(page: dict[str, Any]) -> str:
+    """Render page-level references without inventing or truncating IDs."""
+    ids = page.get("source_ids") or []
+    if not ids:
+        return ""
+    return ('<div class="page-citations" style="font-size:9pt; margin:2mm 0; overflow-wrap:anywhere">'
+            f'출처 ID · {_e(", ".join(map(str, ids)))}</div>')
+
+
 def _source_meta(page: dict[str, Any]) -> str:
     status = page.get("status", "")
     status_labels = {
@@ -382,7 +391,8 @@ def _standard_page(page_id: str, page: dict[str, Any], content: str, *, cover: b
             f'<div><small>업종 / 산업</small><strong>{_e(data.get("industry") or "추가 정보 필요")}</strong></div>'
             f'<div><small>보고서 버전</small><strong>{_e(data.get("report_version") or "브랜드 전략 보고서")}</strong></div>'
             f'<div><small>작성일</small><strong>{_e(data.get("report_date") or "입력값 필요")}</strong></div>'
-            '</div></div>'
+            '</div>'
+            f'{_page_citations(page)}</div>'
             '<div class="cover-bottom"><span>브랜드의 본질부터 사업 전략, 시각적 정체성까지</span>'
             f'<span>00 · {_e(title)}</span></div></section>'
         )
@@ -1374,7 +1384,7 @@ def build_report_v2_compact_html(pages: dict[str, dict[str, Any]]) -> str:
         min_height = page_height - (2 * (0 if page_id == "00" else margin))
         sections.append(
             f'<section class="report-page page-{page_id}" style="page: {_page_name(page_id)}; font-size:{body_size}pt; min-height:{min_height}mm">'
-            f'{header}{note}<main>{content}</main>{insight_html}</section>'
+            f'{header}{_page_citations(page)}{note}<main>{content}</main>{insight_html}</section>'
         )
 
     css = """<!doctype html><html lang="ko"><head><meta charset="utf-8"><style>
