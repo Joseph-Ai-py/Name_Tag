@@ -75,3 +75,46 @@ def test_nested_finding_is_bound_to_the_exact_array_item():
         with pytest.raises(HTTPException) as exc:
             asyncio.run(workspace_bundle(payload))
         assert exc.value.status_code == 422
+
+
+def test_full_renderer_physical_pdf_and_bundle_artifacts(tmp_path, monkeypatch):
+    """Synthetic layout smoke test, not a validated 25-section publication."""
+    import os
+    from pathlib import Path
+    from pypdf import PdfReader
+    from weasyprint import HTML
+    from backend.pdf.report_v2_pdf import build_report_v2_compact_html
+    from backend.prompts.nametag_prompts_v2 import REPORT_PAGE_ORDER, REPORT_PAGE_SPECS
+
+    output = Path(os.environ.get("NAMETAG_QA_ARTIFACT_DIR", str(tmp_path)))
+    output.mkdir(parents=True, exist_ok=True)
+    pages = {
+        key: {"page_id": key, "title": REPORT_PAGE_SPECS[key]["title"],
+              "status": "insufficient_data", "confidence": "low",
+              "data": {}, "source_ids": ["QA-SECTION-" + key],
+              "validation_notes": ["Synthetic layout fixture; not research evidence"]}
+        for key in REPORT_PAGE_ORDER
+    }
+    pages["00"]["data"] = {"brand_name": "Synthetic QA Demo"}
+    pdf = HTML(string=build_report_v2_compact_html(pages)).write_pdf()
+    (output / "synthetic-full-render.pdf").write_bytes(pdf)
+    (output / "synthetic-full-render.json").write_text(
+        json.dumps(pages, ensure_ascii=False, indent=2), encoding="utf-8")
+    reader = PdfReader(io.BytesIO(pdf))
+    texts = [page.extract_text() or "" for page in reader.pages]
+    locations = {key: [i + 1 for i, text in enumerate(texts)
+                       if "QA-SECTION-" + key in text] for key in REPORT_PAGE_ORDER}
+    (output / "synthetic-render-check.json").write_text(json.dumps({
+        "fixture_only": True, "physical_page_count": len(texts),
+        "citation_locations": locations,
+        "pdf_sha256": hashlib.sha256(pdf).hexdigest(),
+        "visual_qa": "not performed",
+    }, indent=2), encoding="utf-8")
+    response = asyncio.run(workspace_bundle(sample()))
+    with zipfile.ZipFile(io.BytesIO(response.body)) as bundle:
+        for name in ("report.pdf", "report.json", "manifest.json"):
+            (output / ("cover-bundle-" + name)).write_bytes(bundle.read(name))
+    assert all(len(indices) == 1 for indices in locations.values()), locations
+    assert len({indices[0] for indices in locations.values()}) == 25, locations
+    assert [locations[key][0] for key in REPORT_PAGE_ORDER] == sorted(
+        locations[key][0] for key in REPORT_PAGE_ORDER)
