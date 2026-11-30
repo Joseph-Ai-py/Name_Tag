@@ -324,3 +324,24 @@ export async function searchQuickResearch(query: string): Promise<QuickResearchS
     throw new Error("외부 검색 결과 형식이 올바르지 않습니다.");
   return result.sources;
 }
+
+
+export type MarketScope = {industry:string; audience:string; region:string; public_context:string; page_ids:string[]};
+export type MarketQuestion = {page_id:string; field:string; question:string; query:string};
+export type MarketPlan = {questions:MarketQuestion[]};
+export type MarketDiscovery = {
+  sources:Array<{id:string; doi:string; title:string; publisher:string; url:string; approved:false; verification:"metadata_only"}>;
+  attempts:Array<MarketQuestion & {status:"failed"|"empty"|"metadata_only"; source_ids:string[]}>;
+  verification:"metadata_only"; report_ready:false;
+};
+async function marketResearchPost<T>(path:string,body:unknown):Promise<T>{
+  const response=await fetch(`${BASE_URL}/report-v2/market-research/${path}`,{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
+  });
+  if(!response.ok) throw new Error("시장조사 요청 실패 (HTTP "+response.status+")");
+  return response.json();
+}
+export const createMarketResearchPlan=(scope:MarketScope,consent:boolean)=>
+  marketResearchPost<MarketPlan>("plan",{scope,consent});
+export const collectMarketResearch=(plan:MarketPlan,consent:boolean)=>
+  marketResearchPost<MarketDiscovery>("collect",{plan,consent});

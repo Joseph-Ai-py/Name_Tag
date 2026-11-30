@@ -156,3 +156,24 @@ def quick_research(req: QuickResearchRequest) -> dict[str, Any]:
     except Exception as exc:
         logger.warning("Quick research retrieval failed: %s", type(exc).__name__)
         raise HTTPException(502, "외부 자료 검색에 실패했습니다.") from exc
+
+
+from backend.services.market_research import PlanRequest, CollectRequest, plan_research, collect_research
+
+
+@router.post("/market-research/plan")
+def create_market_research_plan(req: PlanRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "AI 조사 계획 생성을 위한 외부 전송 동의가 필요합니다.")
+    try:
+        return plan_research(req.scope).model_dump(mode="json")
+    except Exception as exc:
+        logger.warning("Market research planning failed: %s", type(exc).__name__)
+        raise HTTPException(502, "AI 조사 계획 생성 실패") from exc
+
+
+@router.post("/market-research/collect")
+def execute_market_research(req: CollectRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "검색어의 외부 전송 동의가 필요합니다.")
+    return collect_research(req.plan)
