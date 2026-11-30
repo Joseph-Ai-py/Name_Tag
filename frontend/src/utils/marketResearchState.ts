@@ -1,4 +1,4 @@
-import type { MarketScope, MarketPlan, MarketDiscovery, MarketEvidence } from "../api/client";
+import type { MarketScope, MarketPlan, MarketDiscovery, MarketEvidence, MarketEvidenceReview } from "../api/client";
 import type { ReportV2Workspace } from "../store/brandStore";
 
 export type ResearchRun = { id:string; scope:MarketScope; plan:MarketPlan; result?:MarketDiscovery; evidence?:MarketEvidence[]; createdAt:string };
@@ -73,6 +73,7 @@ function validateEvidence(value:unknown,sources:unknown[],attempts:unknown[]):bo
     else if(e.status==="no_relevant_finding"){if(!abstract||e.findings.length)return false;}
     else if(e.status==="review_required"){if(!abstract||!e.findings.length)return false;}
     else return false;
+    if(e.review!==undefined&&!validateReview(e.review,e))return false;
     keys.push(JSON.stringify([e.source_id,question.query]));
   }
   return unique(keys);
@@ -80,6 +81,33 @@ function validateEvidence(value:unknown,sources:unknown[],attempts:unknown[]):bo
 export function addMarketEvidence(current:ReportV2Workspace,expectedBrand:ReportV2Workspace["brand"],expectedRun:ResearchRun,evidence:MarketEvidence):ReportV2Workspace {
   if(current.brand!==expectedBrand||!current.marketResearchRuns?.includes(expectedRun)||!expectedRun.result)return current;
   const next=current.marketResearchRuns.map(r=>r===expectedRun?{...r,evidence:[...(r.evidence||[]),evidence]}:r);
+  if(!validateResearchRuns(next))return current;
+  return {...current,marketResearchRuns:next};
+}
+
+
+const verdictKeys=["meaning","units","population","geography","period","relevance"];
+function validateReview(value:unknown,e:Record<string,unknown>):boolean {
+  if(!object(value)||value.source_id!==e.source_id||value.doi!==e.doi||value.abstract_sha256!==e.abstract_sha256||
+     !object(value.question)||!object(e.question)||!sameQuestion(value.question,e.question)||
+     !time(value.reviewed_at)||value.method!=="ai_abstract_critique_v1"||value.approved!==false||value.report_ready!==false||
+     !Array.isArray(value.reviews)||!Array.isArray(e.findings)||e.findings.length===0||value.reviews.length!==e.findings.length||
+     e.status!=="review_required")return false;
+  const candidates=e.findings;
+  return value.reviews.every((r,i)=>{
+    if(!object(r)||r.index!==i||!object(r.candidate)||!object(candidates[i])||!str(r.reason,1000,1))return false;
+    const c=candidates[i] as Record<string,unknown>;
+    const reviewed=r.candidate as Record<string,unknown>;
+    if(!["excerpt","finding","limitation"].every(k=>reviewed[k]===c[k]))return false;
+    const dimensions=verdictKeys.map(k=>r[k]);
+    if(!dimensions.every(v=>["supported","contradicted","insufficient"].includes(String(v))))return false;
+    const expected=dimensions.includes("contradicted")?"contradicted":e.truncated||dimensions.includes("insufficient")?"insufficient":"review_supported";
+    return r.status===expected;
+  });
+}
+export function saveMarketReview(current:ReportV2Workspace,brand:ReportV2Workspace["brand"],run:ResearchRun,evidence:MarketEvidence,review:MarketEvidenceReview):ReportV2Workspace{
+  if(current.brand!==brand||!current.marketResearchRuns?.includes(run)||!run.evidence?.includes(evidence)||evidence.review)return current;
+  const next=current.marketResearchRuns.map(r=>r===run?{...r,evidence:r.evidence!.map(e=>e===evidence?{...e,review}:e)}:r);
   if(!validateResearchRuns(next))return current;
   return {...current,marketResearchRuns:next};
 }

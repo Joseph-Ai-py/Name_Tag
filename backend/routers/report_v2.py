@@ -191,3 +191,20 @@ def create_market_evidence(req: EvidenceRequest) -> dict[str, Any]:
     except Exception as exc:
         logger.warning("Market evidence extraction failed: %s", type(exc).__name__)
         raise HTTPException(502, "초록 조회 또는 근거 추출 실패") from exc
+
+
+from backend.services.research_validation import ReviewRequest, review_evidence
+
+
+@router.post("/market-research/review")
+def review_market_evidence(req: ReviewRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "AI 근거 검수를 위한 외부 전송 동의가 필요합니다.")
+    try:
+        return review_evidence(req)
+    except ValueError as exc:
+        logger.warning("Market evidence review rejected: %s", type(exc).__name__)
+        raise HTTPException(422, "출처 또는 검수 결과가 일치하지 않습니다. 근거를 다시 추출해 주세요.") from exc
+    except Exception as exc:
+        logger.warning("Market evidence review failed: %s", type(exc).__name__)
+        raise HTTPException(502, "AI 근거 검수 실패") from exc

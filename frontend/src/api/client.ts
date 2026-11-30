@@ -352,6 +352,17 @@ export type MarketEvidence = {
   abstract:string; abstract_sha256:string; truncated:boolean; approved:false; report_ready:false;
   status:"abstract_unavailable"|"no_relevant_finding"|"review_required";
   findings:Array<{excerpt:string; finding:string; limitation:string}>;
+  review?:MarketEvidenceReview;
 };
 export const extractMarketEvidence=(doi:string,question:MarketQuestion,consent:boolean)=>
   marketResearchPost<MarketEvidence>("evidence",{doi,question,consent});
+
+
+export type ReviewVerdict="supported"|"contradicted"|"insufficient";
+export type MarketEvidenceReview={
+  source_id:string;doi:string;question:MarketQuestion;abstract_sha256:string;reviewed_at:string;
+  method:"ai_abstract_critique_v1";approved:false;report_ready:false;
+  reviews:Array<{index:number;meaning:ReviewVerdict;units:ReviewVerdict;population:ReviewVerdict;geography:ReviewVerdict;period:ReviewVerdict;relevance:ReviewVerdict;reason:string;status:"review_supported"|"contradicted"|"insufficient";candidate:{excerpt:string;finding:string;limitation:string}}>;
+};
+export const reviewMarketEvidence=(e:MarketEvidence,consent:boolean)=>
+  marketResearchPost<MarketEvidenceReview>("review",{doi:e.doi,question:e.question,abstract_sha256:e.abstract_sha256,candidates:e.findings,consent});

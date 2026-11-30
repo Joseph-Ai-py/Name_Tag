@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { createMarketResearchPlan, collectMarketResearch, extractMarketEvidence, type MarketQuestion } from "../api/client";
+import { createMarketResearchPlan, collectMarketResearch, extractMarketEvidence, reviewMarketEvidence, type MarketEvidence, type MarketQuestion } from "../api/client";
 import { useBrandStore } from "../store/brandStore";
-import { addResearchRun, finishResearchRun, addMarketEvidence, MAX_RESEARCH_RUNS, type ResearchRun } from "../utils/marketResearchState";
+import { addResearchRun, finishResearchRun, addMarketEvidence, saveMarketReview, MAX_RESEARCH_RUNS, type ResearchRun } from "../utils/marketResearchState";
 
 export function MarketResearch({pageIds,disabled}:{pageIds:string[];disabled:boolean}) {
   const brand=useBrandStore(s=>s.reportV2.brand);
@@ -13,6 +13,7 @@ export function MarketResearch({pageIds,disabled}:{pageIds:string[];disabled:boo
   const [consent,setConsent]=useState(false);
   const [searchConsent,setSearchConsent]=useState(false);
   const [evidenceConsent,setEvidenceConsent]=useState(false);
+  const [reviewConsent,setReviewConsent]=useState(false);
   const [busy,setBusy]=useState(false);
   const [error,setError]=useState("");
   const {business_type:industry,target:audience}=brand;
@@ -50,6 +51,17 @@ export function MarketResearch({pageIds,disabled}:{pageIds:string[];disabled:boo
       if(!saved)throw new Error("작업 변경 또는 근거 검증 실패로 저장하지 못했습니다.");
     }catch(e){setError(String(e));}finally{setBusy(false);}
   }
+  async function review(e:MarketEvidence){
+    if(!run||!reviewConsent||busy||disabled||e.review||!e.findings.length)return;
+    setBusy(true);setError("");setReviewConsent(false);
+    try{
+      const result=await reviewMarketEvidence(e,true);
+      let saved=false;
+      useBrandStore.getState().updateReportV2(current=>{const next=saveMarketReview(current,brand,run,e,result);saved=next!==current;return next;});
+      if(!saved)throw new Error("작업 변경 또는 검수 결과 불일치로 저장하지 못했습니다.");
+    }catch(error){setError(String(error));}finally{setBusy(false);}
+  }
+  const verdictLabel=(v:string)=>v==="supported"?"일치":v==="contradicted"?"불일치":"근거 부족";
   const style="w-full rounded border p-2 text-sm text-stone-900";
   return <section className="floating-card space-y-3 p-5">
     <h2 className="text-xl font-bold">AI 시장조사 · 출처 탐색</h2>
@@ -63,7 +75,7 @@ export function MarketResearch({pageIds,disabled}:{pageIds:string[];disabled:boo
     {(runs?.length??0)>=MAX_RESEARCH_RUNS&&<p role="status">조사 기록 10건 한도에 도달했습니다. 기존 기록을 자동 삭제하지 않습니다. 작업 JSON을 백업하세요.</p>}
     {run&&<div className="space-y-2">
       <label className="block text-sm">저장된 조사 기록
-        <select className={style} value={run.id} disabled={busy||disabled} onChange={e=>{setSelectedId(e.target.value);setSearchConsent(false);setEvidenceConsent(false);}}>
+        <select className={style} value={run.id} disabled={busy||disabled} onChange={e=>{setSelectedId(e.target.value);setSearchConsent(false);setEvidenceConsent(false);setReviewConsent(false);}}>
           {runs?.map((r,i)=><option key={r.id} value={r.id}>{i+1}. {r.scope.region||"지역 미지정"} · {r.result?"검색 완료":"계획 저장"}</option>)}
         </select>
       </label>
@@ -79,11 +91,14 @@ export function MarketResearch({pageIds,disabled}:{pageIds:string[];disabled:boo
             <button type="button" className="btn-secondary" disabled={busy||disabled||!evidenceConsent||(run.evidence?.length??0)>=4||run.evidence?.some(e=>e.source_id===s.id&&e.question.query===a.query)} onClick={()=>void analyze(s.doi,a)}>초록 분석 · {a.page_id} {a.field}</button>
           </div>)}
         </div>)}
+        {(run.evidence||[]).some(e=>e.findings.length&&!e.review)&&<label className="block text-sm"><input type="checkbox" checked={reviewConsent} disabled={busy||disabled} onChange={e=>setReviewConsent(e.target.checked)}/> DOI 재조회 및 초록·근거 후보·조사 질문을 Gemini 검수에 사용하는 데 동의합니다.</label>}
         {(run.evidence||[]).map(e=><div key={e.source_id+e.question.query} className="rounded border p-3 space-y-2">
           <p className="font-semibold">{e.question.page_id} · {e.question.field}</p>
           <p className="text-xs">{e.status==="abstract_unavailable"?"공개 초록 없음":e.status==="no_relevant_finding"?"관련 근거 없음":"AI 근거 후보 · 사용자 검토 필요"} · {e.doi}</p>
           {e.truncated&&<p className="text-xs">초록 일부만 분석했습니다.</p>}
           {e.findings.map((c,i)=><div key={i}><p>{c.finding}</p><blockquote className="text-xs border-l-2 pl-2">{c.excerpt}</blockquote><p className="text-xs">한계: {c.limitation}</p></div>)}
+          {!!e.findings.length&&!e.review&&<button type="button" className="btn-secondary" disabled={busy||disabled||!reviewConsent} onClick={()=>void review(e)}>AI 근거 의미 검수</button>}
+          {e.review&&<div className="space-y-2"><p className="font-semibold">AI 검수 결과 · 사용자 승인 전</p>{e.review.reviews.map(r=><div key={r.index} className="rounded border p-2 text-sm"><p>근거 {r.index+1}: {r.status==="review_supported"?"AI 검수상 일치":r.status==="contradicted"?"불일치":"근거 부족"}</p><p>의미 {verdictLabel(r.meaning)} · 단위 {verdictLabel(r.units)} · 표본 {verdictLabel(r.population)} · 지역 {verdictLabel(r.geography)} · 기간 {verdictLabel(r.period)} · 관련성 {verdictLabel(r.relevance)}</p><p>{r.reason}</p></div>)}</div>}
           {e.abstract&&<details><summary>수집된 초록 확인</summary><p className="text-xs whitespace-pre-wrap">{e.abstract}</p></details>}
         </div>)}
         {(run.evidence?.length??0)>=4&&<p className="text-xs">이번 조사 기록의 초록 분석 4건 한도에 도달했습니다.</p>}
@@ -91,6 +106,6 @@ export function MarketResearch({pageIds,disabled}:{pageIds:string[];disabled:boo
     </div>}
     {busy&&<p role="status">조사 진행 중…</p>}
     {error&&<p role="alert">{error}</p>}
-    <p className="text-xs">계획과 검색 기록은 브라우저 작업 저장본 및 작업 JSON에 보존합니다. 초록 인용문 일치 검사만 수행하며, 전문 검토·사실 교차 검증·보고서 자동 반영은 아직 지원하지 않습니다.</p>
+    <p className="text-xs">계획과 검색 기록은 브라우저 작업 저장본 및 작업 JSON에 보존합니다. 초록 인용문 검사와 별도 AI 의미 검수를 지원합니다. 전문 검토·독립 출처 교차 검증·보고서 자동 반영은 아직 지원하지 않습니다.</p>
   </section>;
 }
