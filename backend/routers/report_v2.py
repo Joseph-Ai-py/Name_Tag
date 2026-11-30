@@ -141,3 +141,18 @@ def generate_field_candidate(page_id: str, req: FieldCandidateRequest) -> FieldC
         return FieldCandidate.model_validate(result)
     except Exception as exc:
         raise HTTPException(502, "필드 후보를 생성하지 못했습니다.") from exc
+
+
+class QuickResearchRequest(BaseModel):
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    query: str = Field(min_length=3, max_length=300)
+
+
+@router.post("/quick-research")
+def quick_research(req: QuickResearchRequest) -> dict[str, Any]:
+    from backend.services.quick_research import discover
+    try:
+        return {"sources": discover(req.query), "provider": "Crossref", "verification": "metadata_only"}
+    except Exception as exc:
+        logger.warning("Quick research retrieval failed: %s", type(exc).__name__)
+        raise HTTPException(502, "외부 자료 검색에 실패했습니다.") from exc
