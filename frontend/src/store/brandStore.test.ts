@@ -4,7 +4,24 @@ import { useBrandStore } from "./brandStore";
 import { useWorkspaceSaveStatus } from "./workspaceStorage";
 
 describe("V1 local workspace persistence", () => {
-  afterEach(() => { useBrandStore.getState().reset(); localStorage.clear(); });
+  afterEach(async () => { localStorage.clear(); await useBrandStore.persist.rehydrate(); useBrandStore.getState().reset(); });
+  it("preserves another tab’s edit until this tab reloads the workspace", async () => {
+    const key = "nametag-v1-workspace";
+    useBrandStore.getState().setCurrentStep(1);
+    const remote = JSON.parse(localStorage.getItem(key)!);
+    remote.state.currentStep = 4;
+    const latest = JSON.stringify(remote);
+    localStorage.setItem(key, latest);
+    useBrandStore.getState().setCurrentStep(2);
+    expect(localStorage.getItem(key)).toBe(latest);
+    expect(useBrandStore.getState().currentStep).toBe(2);
+    expect(useWorkspaceSaveStatus.getState().failure).toBe("conflict");
+    await useBrandStore.persist.rehydrate();
+    expect(useBrandStore.getState().currentStep).toBe(4);
+    useBrandStore.getState().setCurrentStep(5);
+    expect(JSON.parse(localStorage.getItem(key)!).state.currentStep).toBe(5);
+  });
+
   it("keeps the last save and current edits recoverable when storage is full", () => {
     const key = "nametag-v1-workspace";
     const store = useBrandStore.getState();
@@ -17,12 +34,12 @@ describe("V1 local workspace persistence", () => {
       store.setCurrentStep(2);
       expect(localStorage.getItem(key)).toBe(lastSave);
       expect(useBrandStore.getState().currentStep).toBe(2);
-      expect(useWorkspaceSaveStatus.getState().failed).toBe(true);
+      expect(useWorkspaceSaveStatus.getState().failure).toBe("quota");
       store.saveInterviewSnapshot("draft", { answers: ["kept"] });
       const saved = JSON.parse(localStorage.getItem(key)!);
       expect(saved.state.currentStep).toBe(2);
       expect(saved.state.interviewSnapshots.draft.answers).toEqual(["kept"]);
-      expect(useWorkspaceSaveStatus.getState().failed).toBe(false);
+      expect(useWorkspaceSaveStatus.getState().failure).toBeNull();
     } finally {
       write.mockRestore();
     }

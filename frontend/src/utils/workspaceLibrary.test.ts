@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { useBrandStore } from "../store/brandStore";
 import { ACTIVE_KEY, activeSnapshot, archive, listArchives, parseSnapshot, restore } from "./workspaceLibrary";
 describe("workspace archive and restore",()=>{
-  afterEach(()=>{useBrandStore.getState().reset();localStorage.clear();});
+  afterEach(async () => { localStorage.clear(); await useBrandStore.persist.rehydrate(); useBrandStore.getState().reset(); });
   function sample(name:string) {
     useBrandStore.getState().reset();
     useBrandStore.getState().updateReportV2(w=>({...w,brand:{...w.brand,brand_name:name}}));
