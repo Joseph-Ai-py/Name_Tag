@@ -1,7 +1,7 @@
-import type { MarketScope, MarketPlan, MarketDiscovery } from "../api/client";
+import type { MarketScope, MarketPlan, MarketDiscovery, MarketEvidence } from "../api/client";
 import type { ReportV2Workspace } from "../store/brandStore";
 
-export type ResearchRun = { id:string; scope:MarketScope; plan:MarketPlan; result?:MarketDiscovery; createdAt:string };
+export type ResearchRun = { id:string; scope:MarketScope; plan:MarketPlan; result?:MarketDiscovery; evidence?:MarketEvidence[]; createdAt:string };
 export const MAX_RESEARCH_RUNS=10;
 const object=(x:unknown):x is Record<string,unknown>=>!!x&&typeof x==="object"&&!Array.isArray(x);
 const str=(x:unknown,max:number,min=0):x is string=>typeof x==="string"&&x.length>=min&&x.length<=max;
@@ -21,7 +21,7 @@ export function validateResearchRuns(value:unknown): value is ResearchRun[] {
     const questions=p.questions;
     if(!questions.every(q=>object(q)&&page(q.page_id)&&(s.page_ids as unknown[]).includes(q.page_id)&&
       str(q.field,300,1)&&str(q.question,500,3)&&str(q.query,300,3))||!unique(questions.map(q=>q.query.toLowerCase())))return false;
-    if(r.result===undefined)return true;
+    if(r.result===undefined)return r.evidence===undefined;
     const d=r.result;
     if(!object(d)||d.verification!=="metadata_only"||d.report_ready!==false||!Array.isArray(d.sources)||d.sources.length>20||
       !Array.isArray(d.attempts)||d.attempts.length!==questions.length)return false;
@@ -30,11 +30,13 @@ export function validateResearchRuns(value:unknown): value is ResearchRun[] {
       x.provider==="Crossref"&&time(x.collected_at)))return false;
     const ids=d.sources.map(x=>x.id);
     if(!unique(ids))return false;
-    return d.attempts.every((a,i)=>object(a)&&a.page_id===questions[i].page_id&&a.field===questions[i].field&&
+    const validAttempts=d.attempts.every((a,i)=>object(a)&&a.page_id===questions[i].page_id&&a.field===questions[i].field&&
       a.question===questions[i].question&&a.query===questions[i].query&&a.provider==="Crossref"&&time(a.collected_at)&&
       ["failed","empty","metadata_only"].includes(String(a.status))&&Array.isArray(a.source_ids)&&a.source_ids.length<=5&&
       unique(a.source_ids)&&a.source_ids.every(x=>ids.includes(x))&&
       (a.status==="metadata_only"?a.source_ids.length>0:a.source_ids.length===0));
+    if(!validAttempts)return false;
+    return r.evidence===undefined||validateEvidence(r.evidence,d.sources,d.attempts);
   }))return false;
   return unique(value.map(x=>x.id));
 }
@@ -50,6 +52,34 @@ export function addResearchRun(current:ReportV2Workspace,expectedBrand:ReportV2W
 export function finishResearchRun(current:ReportV2Workspace,expectedBrand:ReportV2Workspace["brand"],expectedRun:ResearchRun,result:MarketDiscovery):ReportV2Workspace {
   if(current.brand!==expectedBrand||!current.marketResearchRuns?.includes(expectedRun))return current;
   const next=current.marketResearchRuns.map(r=>r===expectedRun?{...r,result}:r);
+  if(!validateResearchRuns(next))return current;
+  return {...current,marketResearchRuns:next};
+}
+
+const sameQuestion=(a:Record<string,unknown>,b:Record<string,unknown>)=>["page_id","field","question","query"].every(k=>a[k]===b[k]);
+function validateEvidence(value:unknown,sources:unknown[],attempts:unknown[]):boolean {
+  if(!Array.isArray(value)||value.length>4)return false;
+  const keys:string[]=[];
+  for(const e of value){
+    if(!object(e)||!id(e.source_id)||!str(e.doi,1000,7)||!object(e.question)||e.provider!=="Crossref"||
+      !time(e.collected_at)||!str(e.abstract,12000)||!str(e.abstract_sha256,64,64)||!/^[a-f0-9]{64}$/.test(e.abstract_sha256)||
+      typeof e.truncated!=="boolean"||e.approved!==false||e.report_ready!==false||
+      !Array.isArray(e.findings)||e.findings.length>3)return false;
+    const question=e.question, abstract=e.abstract;
+    if(!sources.some(s=>object(s)&&s.id===e.source_id&&s.doi===e.doi)||
+       !attempts.some(a=>object(a)&&sameQuestion(a,question)&&Array.isArray(a.source_ids)&&a.source_ids.includes(e.source_id)))return false;
+    if(!e.findings.every(c=>object(c)&&str(c.excerpt,500,12)&&abstract.includes(c.excerpt)&&str(c.finding,1000,3)&&str(c.limitation,500,1)))return false;
+    if(e.status==="abstract_unavailable"){if(abstract||e.findings.length)return false;}
+    else if(e.status==="no_relevant_finding"){if(!abstract||e.findings.length)return false;}
+    else if(e.status==="review_required"){if(!abstract||!e.findings.length)return false;}
+    else return false;
+    keys.push(JSON.stringify([e.source_id,question.query]));
+  }
+  return unique(keys);
+}
+export function addMarketEvidence(current:ReportV2Workspace,expectedBrand:ReportV2Workspace["brand"],expectedRun:ResearchRun,evidence:MarketEvidence):ReportV2Workspace {
+  if(current.brand!==expectedBrand||!current.marketResearchRuns?.includes(expectedRun)||!expectedRun.result)return current;
+  const next=current.marketResearchRuns.map(r=>r===expectedRun?{...r,evidence:[...(r.evidence||[]),evidence]}:r);
   if(!validateResearchRuns(next))return current;
   return {...current,marketResearchRuns:next};
 }

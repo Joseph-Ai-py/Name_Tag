@@ -177,3 +177,17 @@ def execute_market_research(req: CollectRequest) -> dict[str, Any]:
     if not req.consent:
         raise HTTPException(403, "검색어의 외부 전송 동의가 필요합니다.")
     return collect_research(req.plan)
+
+
+from backend.services.research_evidence import EvidenceRequest, extract_evidence
+
+
+@router.post("/market-research/evidence")
+def create_market_evidence(req: EvidenceRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "초록 조회 및 AI 분석을 위한 외부 전송 동의가 필요합니다.")
+    try:
+        return extract_evidence(req)
+    except Exception as exc:
+        logger.warning("Market evidence extraction failed: %s", type(exc).__name__)
+        raise HTTPException(502, "초록 조회 또는 근거 추출 실패") from exc

@@ -345,3 +345,13 @@ export const createMarketResearchPlan=(scope:MarketScope,consent:boolean)=>
   marketResearchPost<MarketPlan>("plan",{scope,consent});
 export const collectMarketResearch=(plan:MarketPlan,consent:boolean)=>
   marketResearchPost<MarketDiscovery>("collect",{plan,consent});
+
+
+export type MarketEvidence = {
+  source_id:string; doi:string; question:MarketQuestion; provider:"Crossref"; collected_at:string;
+  abstract:string; abstract_sha256:string; truncated:boolean; approved:false; report_ready:false;
+  status:"abstract_unavailable"|"no_relevant_finding"|"review_required";
+  findings:Array<{excerpt:string; finding:string; limitation:string}>;
+};
+export const extractMarketEvidence=(doi:string,question:MarketQuestion,consent:boolean)=>
+  marketResearchPost<MarketEvidence>("evidence",{doi,question,consent});
