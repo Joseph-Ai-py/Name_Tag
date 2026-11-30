@@ -66,6 +66,8 @@ function pagesInvalidatedByRoots(
 export function ReportV2Studio({ section = "brand" }: { section?: StudioSection }) {
   const state = useBrandStore((store) => store.reportV2);
   const setState = useBrandStore((store) => store.updateReportV2);
+  const [includeDrafts, setIncludeDrafts] = useState(false);
+  const hasDrafts = useBrandStore(s => Object.keys(s.interviewSnapshots).length > 0);
   const [brandDraft, setBrandDraft] = useState(state.brand);
   const [meta, setMeta] = useState<Meta | null>(null);
   const [plan, setPlan] = useState<{ ready_page_ids: string[]; ready_interview_ids: string[] }>({ ready_page_ids: [], ready_interview_ids: [] });
@@ -216,7 +218,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
 
   const exportPdf = async () => {
     setBusy("pdf"); setError("");
-    try { await exportWorkspaceBundle(state, useBrandStore.getState().currentStep); }
+    try { await exportWorkspaceBundle(state, useBrandStore.getState().currentStep, includeDrafts); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "PDF 생성에 실패했습니다."); }
     finally { setBusy(""); }
   };
@@ -300,6 +302,10 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
 
     <section className="floating-card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{section === "review" ? "보고서 페이지 검토" : "이 단계 보고서"}</h2><p className="text-sm opacity-70">작성된 페이지 {savedPageCount}개 · 인터뷰 답변 {savedAnswerCount}개</p></div>
+        {section === "review" && hasDrafts && <label className="flex items-center gap-2 text-sm">
+          <input type="checkbox" checked={includeDrafts} onChange={event => setIncludeDrafts(event.target.checked)} />
+          작성 중인 인터뷰 답변 포함 (복원용 workspace-draft.json)
+        </label>}
         {section === "review" && <button type="button" className="btn-primary px-4 py-2" disabled={!savedPageCount || Boolean(busy) || hasUnappliedBrandChanges} aria-busy={busy === "pdf"} onClick={() => void exportPdf()}>{busy === "pdf" ? "PDF 생성 중…" : "JSON + PDF ZIP 다운로드"}</button>}
       </div>
       {hasUnappliedBrandChanges && <p role="status" className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm leading-6 text-amber-900">브랜드 입력에 적용되지 않은 변경사항이 있습니다. 생성 전에 위의 변경사항 적용 버튼을 눌러 주세요.</p>}
