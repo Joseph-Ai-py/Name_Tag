@@ -58,6 +58,20 @@ export function parseSnapshot(raw: string): Snapshot {
       (x.user_inputs === undefined || (object(x.user_inputs) && Object.values(x.user_inputs).every(v => typeof v === "string"))))) throw new Error("Invalid interview draft");
   return { schema_version: 1, workspace: w as unknown as ReportV2Workspace, currentStep: step as Step, interviewSnapshots: drafts as Snapshot["interviewSnapshots"] };
 }
+export function parsePersistedSnapshot(raw: string): Snapshot {
+  const stored: unknown = JSON.parse(raw);
+  if (!object(stored) || stored.version !== 1 || !object(stored.state)) {
+    throw new Error("Unsupported saved workspace");
+  }
+  const state = stored.state;
+  return parseSnapshot(JSON.stringify({ schema_version: 1, workspace: state.reportV2,
+    currentStep: state.currentStep, interviewSnapshots: state.interviewSnapshots }));
+}
+
+export function persistedValue(snapshot: Snapshot): string {
+  return JSON.stringify({ version: 1, state: { reportV2: snapshot.workspace,
+    currentStep: snapshot.currentStep, interviewSnapshots: snapshot.interviewSnapshots } });
+}
 export function activeSnapshot(store: Pick<BrandStore, "reportV2"|"currentStep"|"interviewSnapshots">): Snapshot {
   return parseSnapshot(JSON.stringify({schema_version:1, workspace:store.reportV2, currentStep:store.currentStep, interviewSnapshots:store.interviewSnapshots}));
 }
@@ -75,12 +89,10 @@ export function restore(storage: Storage, snapshot: Snapshot, expectedActive: st
   return withWorkspaceLock(() => {
     if (storage.getItem(ACTIVE_KEY) !== expectedActive) throw new Error("Workspace changed in another tab; reload before restoring");
     if (expectedActive !== null) {
-      const old = JSON.parse(expectedActive);
-      if (old.version !== 1 || !object(old.state)) throw new Error("Active data format unknown; export it before restoring");
-      archive(storage, parseSnapshot(JSON.stringify({schema_version:1, workspace:old.state.reportV2, currentStep:old.state.currentStep, interviewSnapshots:old.state.interviewSnapshots})), backupId);
+      archive(storage, parsePersistedSnapshot(expectedActive), backupId);
     }
     if (storage.getItem(ACTIVE_KEY) !== expectedActive) throw new Error("Workspace changed during backup; reload before restoring");
-    storage.setItem(ACTIVE_KEY, JSON.stringify({version:1, state:{reportV2:safe.workspace,currentStep:safe.currentStep,interviewSnapshots:safe.interviewSnapshots}}));
+    storage.setItem(ACTIVE_KEY, persistedValue(safe));
   });
 }
 export function listArchives(storage: Storage): Array<{key:string; name:string}> {

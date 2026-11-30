@@ -1,5 +1,6 @@
 import { useWorkspaceSaveStatus } from "../store/workspaceStorage";
-import { saveWorkspaceDraft } from "../utils/workspaceExport";
+import { ACTIVE_KEY } from "../utils/workspaceLibrary";
+import { downloadStoredWorkspace, saveWorkspaceDraft } from "../utils/workspaceExport";
 import { Header } from "../components/Layout/Header";
 import { Footer } from "../components/Layout/Footer";
 import { ProgressBar } from "../components/Wizard/ProgressBar";
@@ -53,7 +54,11 @@ export function Generate() {
       <main className="mx-auto w-full max-w-6xl px-4 py-8 md:px-6">
         <div className="space-y-6">
           {saveFailure && <div role="alert" className="rounded-xl border p-4">
-            <p>{saveFailure === "conflict" ? "다른 탭에서 저장본을 변경했습니다. 이 탭의 편집 내용은 자동 저장되지 않았습니다." : saveFailure === "unavailable" ? "브라우저에 접근할 수 없어 변경 내용을 저장하지 못했습니다." : "브라우저 저장 공간이 가득 차 최근 편집 내용을 저장하지 못했습니다."} 새로고침하거나 복원하기 전에 현재 작업을 내려받으세요.</p>
+            <p>{saveFailure === "conflict" ? "다른 탭에서 저장본을 변경했습니다. 이 탭의 편집 내용은 자동 저장되지 않았습니다." : saveFailure === "unreadable" ? "기존 저장본을 읽을 수 없어 자동저장을 중지했습니다. 기존 원본과 현재 편집본을 각각 내려받을 수 있습니다." : saveFailure === "unavailable" ? "브라우저에 접근할 수 없어 변경 내용을 저장하지 못했습니다." : "브라우저 저장 공간이 가득 차 최근 편집 내용을 저장하지 못했습니다."} 새로고침하거나 복원하기 전에 현재 작업을 내려받으세요.</p>
+            {saveFailure === "unreadable" && <button type="button" className="btn-secondary px-3 py-2" onClick={() => {
+              const raw = localStorage.getItem(ACTIVE_KEY);
+              if (raw !== null) downloadStoredWorkspace(raw);
+            }}>기존 저장 원본 내려받기</button>}
             <button type="button" className="btn-secondary px-3 py-2" onClick={() => saveWorkspaceDraft(report, currentStep)}>현재 작업 JSON 내려받기</button>
           </div>}
           <WorkspaceLibrary />

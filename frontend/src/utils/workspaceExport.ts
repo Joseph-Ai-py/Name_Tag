@@ -6,6 +6,9 @@ function download(blob: Blob, filename: string) {
   document.body.appendChild(a); a.click(); a.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+export function downloadStoredWorkspace(raw: string) {
+  download(new Blob([raw], { type: "application/octet-stream" }), "nametag-original-backup.txt");
+}
 export function saveWorkspaceDraft(workspace: ReportV2Workspace, currentStep: number) {
   download(new Blob([JSON.stringify({ schema_version: 1, workspace, currentStep, interviewSnapshots: useBrandStore.getState().interviewSnapshots }, null, 2)], { type: "application/json" }), "nametag-draft-r" + (workspace.revision ?? 0) + ".json");
 }

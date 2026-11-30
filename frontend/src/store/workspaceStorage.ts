@@ -2,7 +2,9 @@ import { create } from "zustand";
 
 import { withWorkspaceLock } from "../utils/workspaceLock";
 
-type SaveFailure = "quota" | "conflict" | "unavailable" | null;
+import { parsePersistedSnapshot, persistedValue } from "../utils/workspaceLibrary";
+
+type SaveFailure = "quota" | "conflict" | "unavailable" | "unreadable" | null;
 
 // Save feedback must not itself trigger persistence.
 export const useWorkspaceSaveStatus = create<{ failure: SaveFailure }>(() => ({ failure: null }));
@@ -20,6 +22,7 @@ function scheduleWrite(write: () => void) {
     if (--pendingWrites === 0) window.removeEventListener("beforeunload", warnBeforeUnload);
   });
 }
+let readable = true;
 let lastRead: string | null | undefined;
 
 function report(failure: SaveFailure) {
@@ -31,10 +34,20 @@ function report(failure: SaveFailure) {
 export const workspaceStorage = {
   getItem(key: string) {
     lastRead = localStorage.getItem(key);
-    return lastRead;
+    try {
+      const value = lastRead === null ? null : persistedValue(parsePersistedSnapshot(lastRead));
+      readable = true;
+      report(null);
+      return value;
+    } catch {
+      readable = false;
+      report("unreadable");
+      return null;
+    }
   },
   removeItem(key: string) {
     return scheduleWrite(() => {
+      if (!readable) return;
       if (localStorage.getItem(key) !== lastRead) {
         report("conflict");
         return;
@@ -46,6 +59,7 @@ export const workspaceStorage = {
   },
   setItem(key: string, value: string) {
     return scheduleWrite(() => {
+      if (!readable) return;
       if (localStorage.getItem(key) !== lastRead) {
         report("conflict");
         return;

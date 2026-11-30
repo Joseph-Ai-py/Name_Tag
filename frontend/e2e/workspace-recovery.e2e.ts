@@ -48,3 +48,16 @@ test("simultaneous edits wait on one lock and only one tab commits", async ({ co
   await expect(other.getByRole("alert")).toContainText("다른 탭");
   expect(JSON.parse((await read())!).state.currentStep).toBe(1);
 });
+
+test("preserves a damaged save and downloads its original contents", async ({ page }) => {
+  const raw = '{"damaged Hangul 한글';
+  await page.addInitScript(value => localStorage.setItem("nametag-v1-workspace", value), raw);
+  await page.goto("/generate");
+  await expect(page.getByRole("alert")).toContainText("기존 저장본을 읽을 수 없어");
+  await page.getByRole("button", { name: "다음 단계", exact: true }).click();
+  const downloading = page.waitForEvent("download");
+  await page.getByRole("button", { name: "기존 저장 원본 내려받기" }).click();
+  const downloaded = await downloading;
+  expect(await readFile((await downloaded.path())!, "utf8")).toBe(raw);
+  expect(await page.evaluate(() => localStorage.getItem("nametag-v1-workspace"))).toBe(raw);
+});

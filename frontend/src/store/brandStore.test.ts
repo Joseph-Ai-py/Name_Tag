@@ -5,6 +5,17 @@ import { useWorkspaceSaveStatus } from "./workspaceStorage";
 
 describe("V1 local workspace persistence", () => {
   afterEach(async () => { localStorage.clear(); await useBrandStore.persist.rehydrate(); useBrandStore.getState().reset(); });
+  it.each(["{broken", '{"version":3,"state":{}}', '{"version":1,"state":{"reportV2":{}}}'])(
+    "keeps unreadable or unsupported storage intact after hydration and edit", async raw => {
+      localStorage.setItem("nametag-v1-workspace", raw);
+      await useBrandStore.persist.rehydrate();
+      useBrandStore.getState().setCurrentStep(3);
+      expect(localStorage.getItem("nametag-v1-workspace")).toBe(raw);
+      expect(useBrandStore.getState().currentStep).toBe(3);
+      expect(useWorkspaceSaveStatus.getState().failure).toBe("unreadable");
+    }
+  );
+
   it("preserves another tab’s edit until this tab reloads the workspace", async () => {
     const key = "nametag-v1-workspace";
     useBrandStore.getState().setCurrentStep(1);
