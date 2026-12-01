@@ -156,3 +156,55 @@ def quick_research(req: QuickResearchRequest) -> dict[str, Any]:
     except Exception as exc:
         logger.warning("Quick research retrieval failed: %s", type(exc).__name__)
         raise HTTPException(502, "외부 자료 검색에 실패했습니다.") from exc
+
+
+from backend.services.market_research import PlanRequest, CollectRequest, plan_research, collect_research
+
+
+@router.post("/market-research/plan")
+def create_market_research_plan(req: PlanRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "AI 조사 계획 생성을 위한 외부 전송 동의가 필요합니다.")
+    try:
+        return plan_research(req.scope).model_dump(mode="json")
+    except Exception as exc:
+        logger.warning("Market research planning failed: %s", type(exc).__name__)
+        raise HTTPException(502, "AI 조사 계획 생성 실패") from exc
+
+
+@router.post("/market-research/collect")
+def execute_market_research(req: CollectRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "검색어의 외부 전송 동의가 필요합니다.")
+    return collect_research(req.plan)
+
+
+from backend.services.research_evidence import EvidenceRequest, extract_evidence
+
+
+@router.post("/market-research/evidence")
+def create_market_evidence(req: EvidenceRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "초록 조회 및 AI 분석을 위한 외부 전송 동의가 필요합니다.")
+    try:
+        return extract_evidence(req)
+    except Exception as exc:
+        logger.warning("Market evidence extraction failed: %s", type(exc).__name__)
+        raise HTTPException(502, "초록 조회 또는 근거 추출 실패") from exc
+
+
+from backend.services.research_validation import ReviewRequest, review_evidence
+
+
+@router.post("/market-research/review")
+def review_market_evidence(req: ReviewRequest) -> dict[str, Any]:
+    if not req.consent:
+        raise HTTPException(403, "AI 근거 검수를 위한 외부 전송 동의가 필요합니다.")
+    try:
+        return review_evidence(req)
+    except ValueError as exc:
+        logger.warning("Market evidence review rejected: %s", type(exc).__name__)
+        raise HTTPException(422, "출처 또는 검수 결과가 일치하지 않습니다. 근거를 다시 추출해 주세요.") from exc
+    except Exception as exc:
+        logger.warning("Market evidence review failed: %s", type(exc).__name__)
+        raise HTTPException(502, "AI 근거 검수 실패") from exc

@@ -1,4 +1,5 @@
 import { withWorkspaceLock } from "./workspaceLock";
+import { validateResearchRuns } from "./marketResearchState";
 import type { BrandStore, ReportV2Workspace } from "../store/brandStore";
 
 export const ACTIVE_KEY = "nametag-v1-workspace";
@@ -54,6 +55,7 @@ export function parseSnapshot(raw: string): Snapshot {
       fields(x, ["id","url","publisher","excerpt","claim","pageId","field"]) && typeof x.approved === "boolean" &&
       (x.fieldPath === undefined || (Array.isArray(x.fieldPath) && x.fieldPath.length > 0 &&
         x.fieldPath.every(key => typeof key === "string" || integer(key))))))) throw new Error("Invalid research");
+  if (w.marketResearchRuns !== undefined && !validateResearchRuns(w.marketResearchRuns)) throw new Error("Invalid market research runs");
   const drafts = root.interviewSnapshots ?? {};
   if (!object(drafts) || !Object.values(drafts).every(x => object(x) &&
       (x.answers === undefined || strings(x.answers)) && (x.currentIndex === undefined || integer(x.currentIndex)) &&

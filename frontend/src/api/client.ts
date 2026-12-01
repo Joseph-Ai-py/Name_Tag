@@ -324,3 +324,45 @@ export async function searchQuickResearch(query: string): Promise<QuickResearchS
     throw new Error("외부 검색 결과 형식이 올바르지 않습니다.");
   return result.sources;
 }
+
+
+export type MarketScope = {industry:string; audience:string; region:string; public_context:string; page_ids:string[]};
+export type MarketQuestion = {page_id:string; field:string; question:string; query:string};
+export type MarketPlan = {questions:MarketQuestion[]};
+export type MarketDiscovery = {
+  sources:Array<{id:string; doi:string; title:string; publisher:string; url:string; provider:string; collected_at:string; approved:false; verification:"metadata_only"}>;
+  attempts:Array<MarketQuestion & {status:"failed"|"empty"|"metadata_only"; source_ids:string[]; provider:string; collected_at:string}>;
+  verification:"metadata_only"; report_ready:false;
+};
+async function marketResearchPost<T>(path:string,body:unknown):Promise<T>{
+  const response=await fetch(`${BASE_URL}/report-v2/market-research/${path}`,{
+    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
+  });
+  if(!response.ok) throw new Error("시장조사 요청 실패 (HTTP "+response.status+")");
+  return response.json();
+}
+export const createMarketResearchPlan=(scope:MarketScope,consent:boolean)=>
+  marketResearchPost<MarketPlan>("plan",{scope,consent});
+export const collectMarketResearch=(plan:MarketPlan,consent:boolean)=>
+  marketResearchPost<MarketDiscovery>("collect",{plan,consent});
+
+
+export type MarketEvidence = {
+  source_id:string; doi:string; question:MarketQuestion; provider:"Crossref"; collected_at:string;
+  abstract:string; abstract_sha256:string; truncated:boolean; approved:false; report_ready:false;
+  status:"abstract_unavailable"|"no_relevant_finding"|"review_required";
+  findings:Array<{excerpt:string; finding:string; limitation:string}>;
+  review?:MarketEvidenceReview;
+};
+export const extractMarketEvidence=(doi:string,question:MarketQuestion,consent:boolean)=>
+  marketResearchPost<MarketEvidence>("evidence",{doi,question,consent});
+
+
+export type ReviewVerdict="supported"|"contradicted"|"insufficient";
+export type MarketEvidenceReview={
+  source_id:string;doi:string;question:MarketQuestion;abstract_sha256:string;reviewed_at:string;
+  method:"ai_abstract_critique_v1";approved:false;report_ready:false;
+  reviews:Array<{index:number;meaning:ReviewVerdict;units:ReviewVerdict;population:ReviewVerdict;geography:ReviewVerdict;period:ReviewVerdict;relevance:ReviewVerdict;reason:string;status:"review_supported"|"contradicted"|"insufficient";candidate:{excerpt:string;finding:string;limitation:string}}>;
+};
+export const reviewMarketEvidence=(e:MarketEvidence,consent:boolean)=>
+  marketResearchPost<MarketEvidenceReview>("review",{doi:e.doi,question:e.question,abstract_sha256:e.abstract_sha256,candidates:e.findings,consent});

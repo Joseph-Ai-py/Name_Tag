@@ -27,8 +27,8 @@ def page_data(page_id):
         x_factors = [{"factor_id": "convenience", "name": "구매·이용 편의", "weight": 1.0, "definition": NEED, "rubric": NEED}]
         y_factors = [{"factor_id": "space_fit", "name": "1인 주거 적합성", "weight": 1.0, "definition": NEED, "rubric": NEED}]
         scores = [
-            {"factor_id": "convenience", "score": 0, "reasoning": NEED, "source_ids": []},
-            {"factor_id": "space_fit", "score": 0, "reasoning": NEED, "source_ids": []},
+            {"factor_id": "convenience", "score": None, "reasoning": NEED, "source_ids": []},
+            {"factor_id": "space_fit", "score": None, "reasoning": NEED, "source_ids": []},
         ]
         return {
             "axis_x": {"name": "구매·이용 편의", "description": NEED, "low_anchor": NEED, "high_anchor": NEED, "evaluation_factors": x_factors},
@@ -38,7 +38,7 @@ def page_data(page_id):
             "strategic_implication": NEED,
         }
     if page_id == "10":
-        factors = {key: {"score": 0, "reasoning": "근거 자료가 없어 임시 보류값입니다. 실제 고객가치 점수나 순위로 해석하지 마세요."} for key in "SF IAPGDC".replace(" ", "")}
+        factors = {key: {"score": None, "reasoning": "고객별 평가와 근거가 아직 수집되지 않았습니다."} for key in "SF IAPGDC".replace(" ", "")}
         personas = []
         for persona_id in ("P1", "P2", "P3", "P4"):
             personas.append({"persona_id": persona_id, "customer_jobs": [NEED], "pains": [NEED], "gains": [NEED], "products_services": [HYP], "pain_relievers": [NEED], "gain_creators": [NEED]})
@@ -118,7 +118,7 @@ def main():
             "evidence_type": "mixed" if page_id in {"01", "14", "15", "16", "17", "18", "22", "23"} else "ai_estimate",
             "source_ids": [],
             "confidence": "low",
-            "validation_notes": ["Gemini API 크레딧 소진으로 이 페이지는 계약에 맞춘 보수적 검증 대기 초안입니다. 실제 출처·수치·운영 사실이 아닙니다."],
+            "validation_notes": ["누락된 섹션을 보충한 초안입니다. 브랜드 입력, 조사 출처, 실측값을 연결한 뒤 발행하세요."],
         }
         pages[page_id] = apply_backend_calculations(page_id, result)
         errors = validate_page_result(page_id, pages[page_id], pages)

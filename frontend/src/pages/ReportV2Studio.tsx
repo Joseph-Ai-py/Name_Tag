@@ -12,6 +12,7 @@ import { PdfVariableSidebar } from "../components/PdfVariableSidebar";
 import { buildSectionOHtml } from "../utils/htmlBuilder";
 import { useBrandStore, type BrandInfo, type ReportV2Workspace } from "../store/brandStore";
 import { WorkspaceTools } from "../components/WorkspaceTools";
+import { MarketResearch } from "../components/MarketResearch";
 import { exportWorkspaceBundle, saveWorkspaceDraft } from "../utils/workspaceExport";
 
 export type StudioSection = "brand" | "business" | "customers" | "market" | "identity" | "review";
@@ -116,6 +117,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       interviews: {},
       answers: {},
       research: [],
+      marketResearchRuns: [],
     }));
     for (const id of Object.keys(state.interviews)) useBrandStore.getState().clearInterviewSnapshot("v1:" + id);
     setCurrentInterview(null);
@@ -147,7 +149,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
         }
         return { ...item, id: Number(item.id) || index + 1 } as BrandInfo & { id: number };
       });
-      setState((previous) => ({ ...previous, brandCandidates: candidates, selectedBrandInfo: null }));
+      setState((previous) => ({ ...previous, brandCandidates: candidates, selectedBrandInfo: null, marketResearchRuns: [] }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "브랜드 후보 생성에 실패했습니다.");
     } finally { setBusy(""); }
@@ -161,6 +163,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       selectedBrandInfo: selected,
       pages: {},
       research: [],
+      marketResearchRuns: [],
     }));
   }, [setState]);
 
@@ -299,6 +302,8 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       })()}
       {savedInterviewIds.length > 0 && <p role="status" className="text-sm text-emerald-700 dark:text-emerald-300">저장된 답변: {savedInterviewIds.map((id) => meta?.interviews[id]?.title || id).join(", ")}</p>}
     </section>}
+
+    {section === "market" && <MarketResearch key={JSON.stringify(state.brand)} pageIds={PAGE_GROUPS.market} disabled={Boolean(busy)||hasUnappliedBrandChanges} />}
 
     <section className="floating-card space-y-4 p-5">
       <div className="flex flex-wrap items-center justify-between gap-3"><div><h2 className="text-xl font-bold">{section === "review" ? "보고서 페이지 검토" : "이 단계 보고서"}</h2><p className="text-sm opacity-70">작성된 페이지 {savedPageCount}개 · 인터뷰 답변 {savedAnswerCount}개</p></div>

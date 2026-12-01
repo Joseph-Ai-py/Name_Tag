@@ -167,3 +167,16 @@ def test_populated_bundle_preserves_persona_comparison(tmp_path):
     assert "QA-PERSONA-09" in section
     for row in comparison:
         assert "".join(row["segment_label"].split()) in section
+
+
+def test_unmeasured_vpc_does_not_inherit_old_coordinates_or_replace_measured_zero():
+    from backend.prompts.nametag_prompts_v2 import apply_backend_calculations
+    scores = {k: {"score": 0, "reasoning": "measured zero in test"} for k in "SFIAPGDC"}
+    partial = deepcopy(scores)
+    partial["G"]["score"] = None
+    data = {"value_fit_inputs": {"P1": scores, "P2": partial},
+            "persona_vpcs": [{"persona_id": "P1"}, {"persona_id": "P2", "computed_coordinates": {"x": 99, "y": 99}}]}
+    apply_backend_calculations("10", {"status": "insufficient_data", "data": data})
+    assert data["computed_coordinates"]["P1"]["x"] == 0
+    assert "P2" not in data["computed_coordinates"]
+    assert "computed_coordinates" not in data["persona_vpcs"][1]

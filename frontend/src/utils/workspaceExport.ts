@@ -15,6 +15,8 @@ export function saveWorkspaceDraft(workspace: ReportV2Workspace, currentStep: nu
 export async function exportWorkspaceBundle(workspace: ReportV2Workspace, currentStep: number, includeDrafts = false) {
   const drafts = includeDrafts ? structuredClone(useBrandStore.getState().interviewSnapshots) : null;
   const snapshot = JSON.parse(JSON.stringify(workspace)) as ReportV2Workspace;
+  // Unapproved discovery is local working material, not publication evidence.
+  delete snapshot.marketResearchRuns;
   const response = await fetch(base + "/pdf/workspace-bundle", {
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ workspace: snapshot, current_step: currentStep }),

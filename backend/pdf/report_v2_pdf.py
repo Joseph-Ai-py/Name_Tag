@@ -516,6 +516,8 @@ def _coordinate_svg(entities: list[dict[str, Any]], x_axis: dict[str, Any], y_ax
             f'<circle cx="{x:.1f}" cy="{y:.1f}" r="7" class="plot-point" fill="#a96535" stroke="#ffffff" stroke-width="2"/>'
             f'<text x="{x + 12:.1f}" y="{label_y:.1f}" class="plot-label" fill="#514d45" font-size="13.5">{label or entity_id}</text>'
         )
+    if not points:
+        return '<p class="chart-caption">좌표 산출 전 · 점수 입력과 평가 근거가 필요합니다.</p>'
     x_name = _e(x_axis.get("name") or "X축")
     y_name = _e(y_axis.get("name") or "Y축")
     return (

@@ -2,6 +2,7 @@ import { workspaceStorage } from "./workspaceStorage";
 import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { ReportV2Page } from "../api/client";
+import type { ResearchRun } from "../utils/marketResearchState";
 
 export type BrandData = {
   business_type: string;
@@ -22,6 +23,7 @@ export type BrandInfo = {
 
 export type ReportV2Workspace = {
   revision?: number;
+  marketResearchRuns?: ResearchRun[];
   research?: Array<{ id: string; url: string; publisher: string; excerpt: string; claim: string; pageId: string; field: string; fieldPath?: (string | number)[]; approved: boolean }>;
   brand: { brand_name: string; business_type: string; target: string; vibes: string; keywords: string };
   selectedBrandInfo: BrandInfo | null;
