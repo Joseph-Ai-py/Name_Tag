@@ -1,0 +1,58 @@
+{
+  "version": 1,
+  "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+  "notion_project": "34f92d3b1eb780a59799e43fe7320f3a",
+  "history": "docs/v1-workspace-integrity-uat.md",
+  "baseline_ci": {
+    "run": 46614234813,
+    "conclusion": "success",
+    "job_logs_verified": false
+  },
+  "tasks": [
+    {
+      "id": "P0-01",
+      "status": "ready",
+      "action": "Inspect approved evidence generation context and add field-scoped regression; implement missing bridge only after source inspection",
+      "acceptance": "Approved matching evidence only; reject stale and unapproved evidence"
+    },
+    {
+      "id": "P0-02",
+      "status": "ready",
+      "action": "Inspect provenance links and bounded gap retry",
+      "acceptance": "At most three retries; no fabricated evidence"
+    },
+    {
+      "id": "P1-01",
+      "status": "ready",
+      "action": "Inspect existing storage and restore regressions; fix only verified gaps",
+      "acceptance": "Preserve data on conflicts and invalid imports"
+    },
+    {
+      "id": "P1-02",
+      "status": "ready",
+      "action": "Validate full 25-section normalized UI JSON PDF and visual QA",
+      "acceptance": "No missing fields or unsupported claims"
+    },
+    {
+      "id": "P2-01",
+      "status": "ready",
+      "action": "Inventory V2 and Streamlit feature parity"
+    },
+    {
+      "id": "P3-01",
+      "status": "planned",
+      "action": "Trend discovery and BRAND 2026 after evidence pipeline"
+    }
+  ],
+  "next": "P0-01",
+  "no_progress_count": 0,
+  "uat": "pending",
+  "rules": [
+    "Read actual source and exact HEAD before edits",
+    "Run regression tests; distinguish local, CI and UAT",
+    "Use separate branches; no force push or unauthorized merge",
+    "If blocked switch independent task; after two no-progress runs switch",
+    "Record task, SHA, test evidence and next action; Notion failure does not block development",
+    "Do not introduce paid services or fabricate research"
+  ]
+}
