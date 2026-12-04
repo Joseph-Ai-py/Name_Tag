@@ -11,7 +11,7 @@
   "tasks": [
     {
       "id": "P0-03",
-      "status": "planning",
+      "status": "designed",
       "action": "Prevent stale evidence draft crossing page/field boundaries in WorkspaceTools",
       "acceptance": "Switching page or field clears URL, publisher, excerpt, selected source and approval; new field cannot approve previous evidence without fresh input; regression covers both switches; preserve same-field draft behavior",
       "risk": "Incorrect evidence attribution contaminates approved report context",
@@ -66,18 +66,18 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "DEV",
     "cycle": 1,
     "active_task": "P0-03",
     "handoff": {
       "task": "P0-03",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "DEV",
       "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
-      "reason": "Actual source shows clearReview only resets reviewed; page and field handlers retain source inputs. Resolve before generation context integration.",
-      "ci_run": 46614234813,
-      "ci_status": "success",
-      "next_action": "Read WorkspaceTools tests and design minimal scoped reset with regression; check brand change and async search behavior."
+      "artifact": "docs/automation/P0-03-field-evidence-scope.md",
+      "artifact_sha": "c1637a880266857bde45fae4867a4236af7307a7",
+      "verification": "Source and existing tests read; static defect confirmed; runtime not executed",
+      "next_action": "Implement scoped reset and async request epoch with regression tests on separate feature branch"
     },
     "history": [
       {
@@ -91,6 +91,16 @@
         "next_action": "Read WorkspaceTools tests and design minimal scoped reset with regression; check brand change and async search behavior.",
         "artifact": "docs/automation/CHECKPOINT.json",
         "verification": "Source inspected at main SHA; CI run conclusion checked; no runtime reproduction yet"
+      },
+      {
+        "task": "P0-03",
+        "from": "PL",
+        "to": "DEV",
+        "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+        "artifact": "docs/automation/P0-03-field-evidence-scope.md",
+        "artifact_sha": "c1637a880266857bde45fae4867a4236af7307a7",
+        "verification": "Source and existing tests read; static defect confirmed; runtime not executed",
+        "next_action": "Implement scoped reset and async request epoch with regression tests on separate feature branch"
       }
     ],
     "roles": [
