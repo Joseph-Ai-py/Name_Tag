@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { WorkspaceTools } from "../WorkspaceTools";
 import { generateFieldCandidate, searchQuickResearch } from "../../api/client";
@@ -89,5 +89,32 @@ it.each(["field", "page"])("clears unapproved evidence on %s transition", async 
   for(const label of ["출처 URL","발행처","근거 발췌","학술 자료 검색어"]) expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe("");
   expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
   expect((screen.getByRole("button",{name:"근거 연결 및 문장 승인"}) as HTMLButtonElement).disabled).toBe(true);
+  expect(update).not.toHaveBeenCalled();
+});
+
+it.each([false,true])("ignores stale search completion (reject=%s)", async (rejectOld) => {
+  const state = { ...useBrandStore.getState().reportV2, pages: {
+    "00": {page_id:"00",title:"표지",status:"complete",data:{key_sentence:"원문",industry:"업종"}},
+  }};
+  const update=vi.fn();
+  let resolveOld!: (value: Awaited<ReturnType<typeof searchQuickResearch>>) => void;
+  let reject!: (error: Error) => void;
+  let resolveNew!: typeof resolveOld;
+  vi.mocked(searchQuickResearch).mockImplementationOnce(()=>new Promise((res,rej)=>{resolveOld=res;reject=rej;}))
+    .mockImplementationOnce(()=>new Promise(res=>{resolveNew=res;}));
+  render(<WorkspaceTools state={state} pageIds={["00"]} disabled={false} onUpdate={update} dependentIds={()=>[]} />);
+  fireEvent.change(screen.getByLabelText("편집 페이지"),{target:{value:"00"}});
+  fireEvent.change(screen.getByLabelText("편집 필드"),{target:{value:JSON.stringify(["key_sentence"])}});
+  fireEvent.change(screen.getByLabelText("학술 자료 검색어"),{target:{value:"old query"}});
+  fireEvent.click(screen.getByRole("button",{name:"학술 자료 검색"}));
+  fireEvent.change(screen.getByLabelText("편집 필드"),{target:{value:JSON.stringify(["industry"])}});
+  fireEvent.change(screen.getByLabelText("학술 자료 검색어"),{target:{value:"new query"}});
+  fireEvent.click(screen.getByRole("button",{name:"학술 자료 검색"}));
+  await act(async()=>{if(rejectOld) reject(new Error("old failure")); else resolveOld([{doi:"10.1234/old",title:"Old study",publisher:"Old",url:"https://doi.org/10.1234/old",approved:false,verification:"metadata_only"}]);});
+  expect(screen.queryByText("Old study")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect((screen.getByRole("button",{name:"검색 중…"}) as HTMLButtonElement).disabled).toBe(true);
+  await act(async()=>{resolveNew([{doi:"10.1234/new",title:"New study",publisher:"New",url:"https://doi.org/10.1234/new",approved:false,verification:"metadata_only"}]);});
+  expect(screen.getByText("New study")).toBeTruthy();
   expect(update).not.toHaveBeenCalled();
 });
