@@ -1,5 +1,5 @@
 {
-  "version": 1,
+  "version": 2,
   "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
   "notion_project": "34f92d3b1eb780a59799e43fe7320f3a",
   "history": "docs/v1-workspace-integrity-uat.md",
@@ -54,5 +54,22 @@
     "If blocked switch independent task; after two no-progress runs switch",
     "Record task, SHA, test evidence and next action; Notion failure does not block development",
     "Do not introduce paid services or fabricate research"
-  ]
+  ],
+  "workflow": {
+    "role": "PM",
+    "cycle": 1,
+    "active_task": null,
+    "handoff": null,
+    "history": [],
+    "roles": [
+      "PM",
+      "PL",
+      "DEV",
+      "QA",
+      "REV",
+      "PERF",
+      "DOC"
+    ],
+    "failure_policy": "Do not advance on missing artifact; after two failures PM selects independent task; QA/REV rejection returns DEV; preserve all history."
+  }
 }
