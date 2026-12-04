@@ -1,6 +1,6 @@
 import { marketDraftCandidates } from "../utils/marketResearchState";
 import { editableFields, replaceField } from "../utils/reportFields";
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { generateFieldCandidate, searchQuickResearch, type QuickResearchSource } from "../api/client";
 import type { ReportV2Workspace } from "../store/brandStore";
 type Props = {
@@ -27,12 +27,19 @@ export function WorkspaceTools({ state, pageIds, disabled, onUpdate, dependentId
   const [searchError, setSearchError] = useState("");
   const [reviewed, setReviewed] = useState(false);
   const [selectedSource, setSelectedSource] = useState<QuickResearchSource | null>(null);
+  const searchEpoch = useRef(0);
+  function resetEvidence() {
+    searchEpoch.current++;
+    setUrl(""); setPublisher(""); setExcerpt(""); setSelectedSource(null); setReviewed(false);
+    setQuery(""); setResults([]); setSearched(false); setSearchError(""); setSearchBusy(false);
+  }
   async function discover() {
     if (disabled || searchBusy || query.trim().length < 3) return;
+    const epoch = ++searchEpoch.current;
     setSearchBusy(true); setSearchError(""); setResults([]); setSearched(false);
-    try { setResults(await searchQuickResearch(query)); setSearched(true); }
-    catch (e) { setSearchError(String(e)); }
-    finally { setSearchBusy(false); }
+    try { const sources = await searchQuickResearch(query); if (epoch === searchEpoch.current) { setResults(sources); setSearched(true); } }
+    catch (e) { if (epoch === searchEpoch.current) setSearchError(String(e)); }
+    finally { if (epoch === searchEpoch.current) setSearchBusy(false); }
   }
   function selectSource(source: QuickResearchSource) {
     setSelectedSource(source); setUrl(source.url); setPublisher(source.publisher);
@@ -81,10 +88,10 @@ export function WorkspaceTools({ state, pageIds, disabled, onUpdate, dependentId
   return <details className="rounded-xl border p-4 space-y-3">
     <summary className="font-bold">필드 편집 · 조사 근거 승인</summary>
     <p className="text-xs">문자열 필드만 지원합니다. AI는 선택한 필드의 원문과 수정안을 바탕으로 문장 후보 하나를 제안합니다. 후보를 선택하면 적용됩니다.</p>
-    <select aria-label="편집 페이지" className={style} value={pageId} disabled={disabled || busy} onChange={e => { setPageId(e.target.value); setField(""); setDraft(""); setCandidate(null); clearReview(); }}>
+    <select aria-label="편집 페이지" className={style} value={pageId} disabled={disabled || busy} onChange={e => { if (e.target.value === pageId) return; setPageId(e.target.value); setField(""); setDraft(""); setEditRevision(-1); setCandidate(null); resetEvidence(); }}>
       <option value="">페이지 선택</option>{pageIds.filter(id => state.pages[id]).map(id => <option key={id} value={id}>{id} {state.pages[id].title}</option>)}
     </select>
-    <select aria-label="편집 필드" className={style} value={field} disabled={disabled || busy} onChange={e => { setField(e.target.value); setDraft(fields.find(item => JSON.stringify(item.path) === e.target.value)?.value ?? ""); setEditRevision(revision); setCandidate(null); clearReview(); }}>
+    <select aria-label="편집 필드" className={style} value={field} disabled={disabled || busy} onChange={e => { if (e.target.value === field) return; setField(e.target.value); setDraft(fields.find(item => JSON.stringify(item.path) === e.target.value)?.value ?? ""); setEditRevision(revision); setCandidate(null); resetEvidence(); }}>
       <option value="">필드 선택</option>{fields.map(item => <option key={JSON.stringify(item.path)} value={JSON.stringify(item.path)}>{item.label}</option>)}
     </select>
     {typeof current === "string" && <><p className="text-xs">현재 값: {current}</p>
