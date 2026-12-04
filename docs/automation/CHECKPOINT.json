@@ -11,7 +11,7 @@
   "tasks": [
     {
       "id": "P0-03",
-      "status": "implemented_unverified",
+      "status": "implemented_qa_blocked",
       "action": "Prevent stale evidence draft crossing page/field boundaries in WorkspaceTools",
       "acceptance": "Switching page or field clears URL, publisher, excerpt, selected source and approval; new field cannot approve previous evidence without fresh input; regression covers both switches; preserve same-field draft behavior",
       "risk": "Incorrect evidence attribution contaminates approved report context",
@@ -54,7 +54,7 @@
       "action": "Trend discovery and BRAND 2026 after evidence pipeline"
     }
   ],
-  "next": "P0-03",
+  "next": "P0-01",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -66,19 +66,18 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "QA",
+    "role": "PM",
     "cycle": 1,
-    "active_task": "P0-03",
+    "active_task": null,
     "handoff": {
       "task": "P0-03",
-      "from": "DEV",
-      "to": "QA",
-      "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
-      "branch": "feature/p0-03-evidence-scope",
-      "artifact_sha": "4df755e4b20b79f52b2a69357c35c14d5f9d78bd",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/commit/4df755e4b20b79f52b2a69357c35c14d5f9d78bd",
-      "verification": "Product and four parameterized regression cases committed; no runtime test executed; push workflow query returned zero runs. Baseline red not observed.",
-      "next_action": "Run targeted Vitest, full frontend suite and build on exact SHA; if no runner, inspect CI trigger and arrange authorized non-deploy test path. Verify persisted evidence and fresh approval cases; reject if incomplete."
+      "from": "QA",
+      "to": "PM",
+      "input_sha": "4df755e4b20b79f52b2a69357c35c14d5f9d78bd",
+      "main_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "artifact": "docs/automation/CHECKPOINT.json",
+      "verification": "2026-12-05 04:16 KST: exact feature HEAD confirmed; push, pull_request and workflow_dispatch runs all empty. Local git ls-remote failed exit 128: Could not resolve host: github.com. No runtime tests, build, PDF, JSON or UAT executed. Previous QA run also had no CI evidence.",
+      "next_action": "Park P0-03 pending accessible checkout or non-deploy CI evidence for exact SHA; PM select independent P0-01 or P1-01 after source inspection. Do not mark QA passed."
     },
     "history": [
       {
@@ -113,6 +112,16 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/commit/4df755e4b20b79f52b2a69357c35c14d5f9d78bd",
         "verification": "Product and four parameterized regression cases committed; no runtime test executed; push workflow query returned zero runs. Baseline red not observed.",
         "next_action": "Run targeted Vitest, full frontend suite and build on exact SHA; if no runner, inspect CI trigger and arrange authorized non-deploy test path. Verify persisted evidence and fresh approval cases; reject if incomplete."
+      },
+      {
+        "task": "P0-03",
+        "from": "QA",
+        "to": "PM",
+        "input_sha": "4df755e4b20b79f52b2a69357c35c14d5f9d78bd",
+        "main_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+        "artifact": "docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-05 04:16 KST: exact feature HEAD confirmed; push, pull_request and workflow_dispatch runs all empty. Local git ls-remote failed exit 128: Could not resolve host: github.com. No runtime tests, build, PDF, JSON or UAT executed. Previous QA run also had no CI evidence.",
+        "next_action": "Park P0-03 pending accessible checkout or non-deploy CI evidence for exact SHA; PM select independent P0-01 or P1-01 after source inspection. Do not mark QA passed."
       }
     ],
     "roles": [
