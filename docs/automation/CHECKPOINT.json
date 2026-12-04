@@ -21,9 +21,18 @@
     },
     {
       "id": "P0-01",
-      "status": "ready",
+      "status": "planning",
       "action": "Inspect approved evidence generation context and add field-scoped regression; implement missing bridge only after source inspection",
-      "acceptance": "Approved matching evidence only; reject stale and unapproved evidence"
+      "acceptance": "Only approved evidence matching current page/field/claim is eligible; stale/unapproved evidence excluded; no fabricated citations; preserve existing request contract unless verified gap requires change.",
+      "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "risk": "Unapproved or stale evidence may be passed to generation; approved evidence may be omitted. Missing bridge not yet established.",
+      "dependencies": [],
+      "scope": "Read-only generation context audit and regression for persisted approved research; independent of P0-03 editor draft reset.",
+      "source_paths": [
+        "frontend/src/components/WorkspaceTools.tsx",
+        "frontend/src/api/client.ts",
+        "frontend/src/utils/marketResearchState.ts"
+      ]
     },
     {
       "id": "P0-02",
@@ -66,18 +75,18 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
-    "cycle": 1,
-    "active_task": null,
+    "role": "PL",
+    "cycle": 2,
+    "active_task": "P0-01",
     "handoff": {
-      "task": "P0-03",
-      "from": "QA",
-      "to": "PM",
-      "input_sha": "4df755e4b20b79f52b2a69357c35c14d5f9d78bd",
-      "main_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "task": "P0-01",
+      "from": "PM",
+      "to": "PL",
+      "input_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "operations_head": "1309941b9b49879f446a3d5ae68cdb2c1d1eb8a7",
       "artifact": "docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-05 04:16 KST: exact feature HEAD confirmed; push, pull_request and workflow_dispatch runs all empty. Local git ls-remote failed exit 128: Could not resolve host: github.com. No runtime tests, build, PDF, JSON or UAT executed. Previous QA run also had no CI evidence.",
-      "next_action": "Park P0-03 pending accessible checkout or non-deploy CI evidence for exact SHA; PM select independent P0-01 or P1-01 after source inspection. Do not mark QA passed."
+      "verification": "Read UAT history, WorkspaceTools, API client and marketResearchState at main; WorkspaceTools stores approved research with pageId, fieldPath, claim and source_ids; generateFieldCandidate sends brand_name, field, current_value, draft only. This establishes a candidate audit target, not a proven missing page-generation bridge. Main push CI 46614234813 success, job logs not inspected. P0-03 feature HEAD 4df755e confirmed; QA remains blocked.",
+      "next_action": "Trace actual report page generation callers, backend request schema and prompt builder, existing tests and approved research matching. Specify smallest verified gap or regression-only change, including stale claim and unapproved evidence cases. No dependency on unmerged P0-03."
     },
     "history": [
       {
@@ -122,6 +131,16 @@
         "artifact": "docs/automation/CHECKPOINT.json",
         "verification": "2026-12-05 04:16 KST: exact feature HEAD confirmed; push, pull_request and workflow_dispatch runs all empty. Local git ls-remote failed exit 128: Could not resolve host: github.com. No runtime tests, build, PDF, JSON or UAT executed. Previous QA run also had no CI evidence.",
         "next_action": "Park P0-03 pending accessible checkout or non-deploy CI evidence for exact SHA; PM select independent P0-01 or P1-01 after source inspection. Do not mark QA passed."
+      },
+      {
+        "task": "P0-01",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+        "operations_head": "1309941b9b49879f446a3d5ae68cdb2c1d1eb8a7",
+        "artifact": "docs/automation/CHECKPOINT.json",
+        "verification": "Read UAT history, WorkspaceTools, API client and marketResearchState at main; WorkspaceTools stores approved research with pageId, fieldPath, claim and source_ids; generateFieldCandidate sends brand_name, field, current_value, draft only. This establishes a candidate audit target, not a proven missing page-generation bridge. Main push CI 46614234813 success, job logs not inspected. P0-03 feature HEAD 4df755e confirmed; QA remains blocked.",
+        "next_action": "Trace actual report page generation callers, backend request schema and prompt builder, existing tests and approved research matching. Specify smallest verified gap or regression-only change, including stale claim and unapproved evidence cases. No dependency on unmerged P0-03."
       }
     ],
     "roles": [
