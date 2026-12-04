@@ -10,6 +10,16 @@
   },
   "tasks": [
     {
+      "id": "P0-03",
+      "status": "planning",
+      "action": "Prevent stale evidence draft crossing page/field boundaries in WorkspaceTools",
+      "acceptance": "Switching page or field clears URL, publisher, excerpt, selected source and approval; new field cannot approve previous evidence without fresh input; regression covers both switches; preserve same-field draft behavior",
+      "risk": "Incorrect evidence attribution contaminates approved report context",
+      "dependencies": [],
+      "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "source": "frontend/src/components/WorkspaceTools.tsx"
+    },
+    {
       "id": "P0-01",
       "status": "ready",
       "action": "Inspect approved evidence generation context and add field-scoped regression; implement missing bridge only after source inspection",
@@ -44,7 +54,7 @@
       "action": "Trend discovery and BRAND 2026 after evidence pipeline"
     }
   ],
-  "next": "P0-01",
+  "next": "P0-03",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -56,11 +66,33 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 1,
-    "active_task": null,
-    "handoff": null,
-    "history": [],
+    "active_task": "P0-03",
+    "handoff": {
+      "task": "P0-03",
+      "from": "PM",
+      "to": "PL",
+      "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "reason": "Actual source shows clearReview only resets reviewed; page and field handlers retain source inputs. Resolve before generation context integration.",
+      "ci_run": 46614234813,
+      "ci_status": "success",
+      "next_action": "Read WorkspaceTools tests and design minimal scoped reset with regression; check brand change and async search behavior."
+    },
+    "history": [
+      {
+        "task": "P0-03",
+        "from": "PM",
+        "to": "PL",
+        "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+        "reason": "Actual source shows clearReview only resets reviewed; page and field handlers retain source inputs. Resolve before generation context integration.",
+        "ci_run": 46614234813,
+        "ci_status": "success",
+        "next_action": "Read WorkspaceTools tests and design minimal scoped reset with regression; check brand change and async search behavior.",
+        "artifact": "docs/automation/CHECKPOINT.json",
+        "verification": "Source inspected at main SHA; CI run conclusion checked; no runtime reproduction yet"
+      }
+    ],
     "roles": [
       "PM",
       "PL",
