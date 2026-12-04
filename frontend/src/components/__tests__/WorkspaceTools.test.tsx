@@ -69,3 +69,25 @@ it("surfaces discovery failure without inventing results or approving evidence",
   expect(screen.queryByRole("button",{name:"근거 후보로 선택"})).toBeNull();
   expect(update).not.toHaveBeenCalled();
 });
+
+it.each(["field", "page"])("clears unapproved evidence on %s transition", async (scope) => {
+  const state = { ...useBrandStore.getState().reportV2, pages: {
+    "00": {page_id:"00",title:"표지",status:"complete",data:{key_sentence:"원문",industry:"업종"}},
+    "01": {page_id:"01",title:"다음",status:"complete",data:{key_sentence:"다음 원문"}},
+  }};
+  const update=vi.fn();
+  render(<WorkspaceTools state={state} pageIds={["00","01"]} disabled={false} onUpdate={update} dependentIds={()=>[]} />);
+  const page=screen.getByLabelText("편집 페이지"), field=screen.getByLabelText("편집 필드");
+  fireEvent.change(page,{target:{value:"00"}});
+  fireEvent.change(field,{target:{value:JSON.stringify(["key_sentence"])}});
+  fireEvent.change(screen.getByLabelText("출처 URL"),{target:{value:"https://example.org/source"}});
+  fireEvent.change(screen.getByLabelText("발행처"),{target:{value:"Publisher"}});
+  fireEvent.change(screen.getByLabelText("근거 발췌"),{target:{value:"Evidence"}});
+  fireEvent.click(screen.getByRole("checkbox"));
+  if(scope==="page") fireEvent.change(page,{target:{value:"01"}});
+  fireEvent.change(field,{target:{value:JSON.stringify([scope==="page"?"key_sentence":"industry"])}});
+  for(const label of ["출처 URL","발행처","근거 발췌","학술 자료 검색어"]) expect((screen.getByLabelText(label) as HTMLInputElement).value).toBe("");
+  expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
+  expect((screen.getByRole("button",{name:"근거 연결 및 문장 승인"}) as HTMLButtonElement).disabled).toBe(true);
+  expect(update).not.toHaveBeenCalled();
+});
