@@ -36,3 +36,19 @@ it("displays each populated comparison row and the section citation", async () =
   }
   expect(screen.getByText(/QA-PERSONA-09/)).toBeTruthy();
 });
+
+it("does not present stale section 10 coordinates as verified values", () => {
+  const factors = Object.fromEntries([..."SFIAPGDC"].map(key => [key, {score: 0, reasoning: "Synthetic QA"}]));
+  const stale = {x: 99, y: 99, quadrant: "high_problem_high_fit"};
+  const data = {
+    value_fit_inputs: {P1: factors, P4: {...factors, G: {score: null, reasoning: "Unmeasured"}}},
+    computed_coordinates: {P1: stale, P4: stale},
+    persona_vpcs: [{persona_id: "P1", computed_coordinates: stale}, {persona_id: "P4", computed_coordinates: stale}],
+  };
+  render(<ReportPageCards pages={{"10": {page_id: "10", title: "Value Proposition", status: "insufficient_data", data, confidence: "low"}}} pageIds={["10"]} onRegenerate={() => undefined} />);
+  expect(screen.queryAllByText("99")).toHaveLength(0);
+  expect(screen.getByText(/좌표 검증 필요/)).toBeTruthy();
+  expect(screen.getAllByText("0").length).toBeGreaterThan(0);
+  expect(screen.getByText("Unmeasured")).toBeTruthy();
+  expect(data.computed_coordinates.P4.x).toBe(99);
+});
