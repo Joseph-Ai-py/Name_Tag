@@ -69,7 +69,7 @@
     },
     {
       "id": "P1-02",
-      "status": "implemented_qa_pending",
+      "status": "qa_rejected_coverage_runtime_blocked",
       "action": "Validate full 25-section normalized UI JSON PDF and visual QA",
       "acceptance": "Identify actual section 10 UI and existing fixture/tests; compare identical inputs, numeric values, null vs zero and manifest hashes; add regression only for verified gap or missing coverage; preserve conditional sections and existing evidence rules. No live claims or user UAT inferred.",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
@@ -107,20 +107,20 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "QA",
+    "role": "DEV",
     "cycle": 3,
     "active_task": "P1-02",
     "handoff": {
-      "role": "DEV",
+      "role": "QA",
       "task": "P1-02",
-      "from": "DEV",
-      "to": "QA",
-      "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "branch": "feature/p1-02-value-fit-parity",
-      "artifact_sha": "e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/commit/e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
-      "verification": "2026-12-06 07:43 KST: branch created after HTTP 422; four sequential non-force commits: UI regression, conservative draft coordinate suppression, PDF coordinate text, bundle regression. Initial update invalid arguments corrected. Local git ls-remote exit 128 DNS failure; no baseline red or runtime tests. Push CI runs: 0. UI intentionally hides all cached coordinates rather than duplicate backend rounding; valid coordinates also hidden, QA/REV must assess usability and PL acceptance. UI fixture partial, PDF assertion not section-scoped, SVG and visual checks pending.",
-      "next_action": "QA verify exact SHA, run targeted and full tests/build if available; inspect UI valid/invalid cases, PDF section-scoped text and SVG, fixture consistency, no mutation, hashes. Reject if conservative UI fallback or tests fail acceptance; do not claim UAT."
+      "from": "QA",
+      "to": "DEV",
+      "input_sha": "e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
+      "main_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "operations_head": "b389de7ff29e9354828dacdf112c61a60b93a8f4",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+      "verification": "2026-12-06 08:02 KST: exact feature HEAD confirmed. Push, pull_request, workflow_dispatch CI queries all returned zero runs (initial wrong argument corrected). Local git ls-remote exit 128: Could not resolve host github.com. No runtime pass/fail, mock/live AI, PDF visual, JSON runtime, build or UAT evidence. Static acceptance rejection: PL criteria 2/3 explicitly require section-scoped PDF text and SVG positions, same full P1-P4 UI fixture, valid existing page and invalid factor tests. Actual backend test extracts text from all pages and has no SVG assertions; UI test only P1/P4 and generic zero assertion, no valid-page or invalid-factor case. Product fallback removes all coordinate copies including valid ones; PL permits explicit unverified fallback but actual parity remains unproven. This is a documented coverage rejection, not a reproduced runtime failure.",
+      "next_action": "DEV complete missing scoped PDF/SVG and full UI fixture tests, preserve valid verified coordinates where contract allows or document explicit fallback; obtain non-deploy CI or accessible checkout before QA acceptance. If CI still unavailable, park with PM; no merge."
     },
     "history": [
       {
@@ -275,6 +275,18 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/commit/e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
         "verification": "2026-12-06 07:43 KST: branch created after HTTP 422; four sequential non-force commits: UI regression, conservative draft coordinate suppression, PDF coordinate text, bundle regression. Initial update invalid arguments corrected. Local git ls-remote exit 128 DNS failure; no baseline red or runtime tests. Push CI runs: 0. UI intentionally hides all cached coordinates rather than duplicate backend rounding; valid coordinates also hidden, QA/REV must assess usability and PL acceptance. UI fixture partial, PDF assertion not section-scoped, SVG and visual checks pending.",
         "next_action": "QA verify exact SHA, run targeted and full tests/build if available; inspect UI valid/invalid cases, PDF section-scoped text and SVG, fixture consistency, no mutation, hashes. Reject if conservative UI fallback or tests fail acceptance; do not claim UAT."
+      },
+      {
+        "role": "QA",
+        "task": "P1-02",
+        "from": "QA",
+        "to": "DEV",
+        "input_sha": "e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
+        "main_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "b389de7ff29e9354828dacdf112c61a60b93a8f4",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 08:02 KST: exact feature HEAD confirmed. Push, pull_request, workflow_dispatch CI queries all returned zero runs (initial wrong argument corrected). Local git ls-remote exit 128: Could not resolve host github.com. No runtime pass/fail, mock/live AI, PDF visual, JSON runtime, build or UAT evidence. Static acceptance rejection: PL criteria 2/3 explicitly require section-scoped PDF text and SVG positions, same full P1-P4 UI fixture, valid existing page and invalid factor tests. Actual backend test extracts text from all pages and has no SVG assertions; UI test only P1/P4 and generic zero assertion, no valid-page or invalid-factor case. Product fallback removes all coordinate copies including valid ones; PL permits explicit unverified fallback but actual parity remains unproven. This is a documented coverage rejection, not a reproduced runtime failure.",
+        "next_action": "DEV complete missing scoped PDF/SVG and full UI fixture tests, preserve valid verified coordinates where contract allows or document explicit fallback; obtain non-deploy CI or accessible checkout before QA acceptance. If CI still unavailable, park with PM; no merge."
       }
     ],
     "roles": [
@@ -286,6 +298,9 @@
       "PERF",
       "DOC"
     ],
-    "failure_policy": "Do not advance on missing artifact; after two failures PM selects independent task; QA/REV rejection returns DEV; preserve all history."
+    "failure_policy": "Do not advance on missing artifact; after two failures PM selects independent task; QA/REV rejection returns DEV; preserve all history.",
+    "qa_rejections": {
+      "P1-02": 1
+    }
   }
 }
