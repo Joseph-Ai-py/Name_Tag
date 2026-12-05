@@ -53,7 +53,7 @@
     },
     {
       "id": "P1-01",
-      "status": "specified",
+      "status": "implementation_blocked",
       "action": "Inspect existing storage and restore regressions; fix only verified gaps",
       "acceptance": "Reproduce or disprove restore after failed autosave; if confirmed, block restore or explicitly preserve live state before reload. Existing invalid import, quota, conflict and successful restore behavior retained.",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
@@ -64,7 +64,8 @@
         "frontend/src/components/WorkspaceLibrary.tsx",
         "frontend/src/utils/workspaceLibrary.ts",
         "frontend/src/store/brandStore.ts"
-      ]
+      ],
+      "resume_condition": "Create feature branch from approved base, implement existing PL specification and run regression; no runtime reproduction yet."
     },
     {
       "id": "P1-02",
@@ -83,7 +84,7 @@
       "action": "Trend discovery and BRAND 2026 after evidence pipeline"
     }
   ],
-  "next": "P1-01",
+  "next": "P1-02",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -95,19 +96,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "DEV",
+    "role": "PM",
     "cycle": 3,
-    "active_task": "P1-01",
+    "active_task": null,
     "handoff": {
-      "role": "PL",
+      "role": "DEV",
       "task": "P1-01",
-      "from": "PL",
-      "to": "DEV",
+      "from": "DEV",
+      "to": "PM",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/4a9a3b458ac8d5b86dd267ea043e0c7499ce0cdc/docs/automation/P1-01-restore-live-state.md",
-      "artifact_sha": "4a9a3b458ac8d5b86dd267ea043e0c7499ce0cdc",
-      "verification": "Read actual WorkspaceLibrary, workspaceLibrary, brandStore, workspaceStorage, workspaceLock and workspaceLibrary.test.ts. Static divergence confirmed; runtime reproduction pending. Two guessed test paths returned 404; actual library test located.",
-      "next_action": "Implement guarded restore and regression on separate feature branch; reproduce baseline and run tests where available."
+      "operations_head": "803684c53da6a687e5ba119936e5009aca303218",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+      "verification": "2026-12-06 04:42 KST: main and operations HEAD and checkpoint read; feature branch lookup returned HTTP 422 No commit found for SHA. Previous two DEV runs reported no implementation or tests; checkpoint unchanged. Recovery transition only, not implementation success.",
+      "next_action": "PM select independent ready P1-02 or P2-01 after source/CI inspection; preserve P1-01 specification and blocked status."
     },
     "history": [
       {
@@ -217,6 +218,17 @@
         "artifact_sha": "4a9a3b458ac8d5b86dd267ea043e0c7499ce0cdc",
         "verification": "Read actual WorkspaceLibrary, workspaceLibrary, brandStore, workspaceStorage, workspaceLock and workspaceLibrary.test.ts. Static divergence confirmed; runtime reproduction pending. Two guessed test paths returned 404; actual library test located.",
         "next_action": "Implement guarded restore and regression on separate feature branch; reproduce baseline and run tests where available."
+      },
+      {
+        "role": "DEV",
+        "task": "P1-01",
+        "from": "DEV",
+        "to": "PM",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "803684c53da6a687e5ba119936e5009aca303218",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 04:42 KST: main and operations HEAD and checkpoint read; feature branch lookup returned HTTP 422 No commit found for SHA. Previous two DEV runs reported no implementation or tests; checkpoint unchanged. Recovery transition only, not implementation success.",
+        "next_action": "PM select independent ready P1-02 or P2-01 after source/CI inspection; preserve P1-01 specification and blocked status."
       }
     ],
     "roles": [
