@@ -53,9 +53,18 @@
     },
     {
       "id": "P1-01",
-      "status": "ready",
+      "status": "planning",
       "action": "Inspect existing storage and restore regressions; fix only verified gaps",
-      "acceptance": "Preserve data on conflicts and invalid imports"
+      "acceptance": "Reproduce or disprove restore after failed autosave; if confirmed, block restore or explicitly preserve live state before reload. Existing invalid import, quota, conflict and successful restore behavior retained.",
+      "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "scope": "Restore confirmation must not silently discard in-memory edits when autosave failed; inspect persisted versus live snapshot and existing storage failure guards. No change to storage schema unless necessary.",
+      "risk": "WorkspaceLibrary.prepare captures persisted ACTIVE_KEY only; restore archives persisted value then reloads, potentially discarding newer unsaved in-memory state. Static candidate, runtime reproduction pending.",
+      "dependencies": [],
+      "source_paths": [
+        "frontend/src/components/WorkspaceLibrary.tsx",
+        "frontend/src/utils/workspaceLibrary.ts",
+        "frontend/src/store/brandStore.ts"
+      ]
     },
     {
       "id": "P1-02",
@@ -86,19 +95,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 3,
-    "active_task": null,
+    "active_task": "P1-01",
     "handoff": {
-      "role": "PL",
-      "task": "P0-02",
-      "from": "PL",
-      "to": "PM",
-      "input_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
-      "operations_head": "4533b8210c20b2199df35c8a9ec5a85e3ece951f",
+      "role": "PM",
+      "task": "P1-01",
+      "from": "PM",
+      "to": "PL",
+      "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "operations_head": "0ed6a8397fab65f8a208b06a3522b3b9ec36a3cd",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-05 18:37 KST: main, operations, P0-03 feature HEAD 4df755e and checkpoint read. Prior five PL attempts reported no specification commit; unchanged checkpoint. Recovery only, not PL acceptance. No new source or runtime verification.",
-      "next_action": "PM inspect independent P1-01 storage/restore regressions against source and CI; preserve P0 holds."
+      "verification": "2026-12-06 00:04 KST: main push CI 47515270394 success (job logs not inspected); operations and P0-03 and persona fix HEAD checked. Read workspaceLibrary.ts and WorkspaceLibrary.tsx at exact main. prepare captures persisted ACTIVE_KEY, restore backs up persisted snapshot and reloads; possible loss of newer in-memory edits after failed autosave. Static candidate only; no runtime tests. P0 holds preserved.",
+      "next_action": "PL inspect brandStore persistence failure flags, workspace restore tests and UI; reproduce candidate or specify regression-only if disproved. Define minimal safe guard, acceptance and rollback; commit specification before DEV."
     },
     "history": [
       {
@@ -186,6 +195,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-05 18:37 KST: main, operations, P0-03 feature HEAD 4df755e and checkpoint read. Prior five PL attempts reported no specification commit; unchanged checkpoint. Recovery only, not PL acceptance. No new source or runtime verification.",
         "next_action": "PM inspect independent P1-01 storage/restore regressions against source and CI; preserve P0 holds."
+      },
+      {
+        "role": "PM",
+        "task": "P1-01",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "0ed6a8397fab65f8a208b06a3522b3b9ec36a3cd",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 00:04 KST: main push CI 47515270394 success (job logs not inspected); operations and P0-03 and persona fix HEAD checked. Read workspaceLibrary.ts and WorkspaceLibrary.tsx at exact main. prepare captures persisted ACTIVE_KEY, restore backs up persisted snapshot and reloads; possible loss of newer in-memory edits after failed autosave. Static candidate only; no runtime tests. P0 holds preserved.",
+        "next_action": "PL inspect brandStore persistence failure flags, workspace restore tests and UI; reproduce candidate or specify regression-only if disproved. Define minimal safe guard, acceptance and rollback; commit specification before DEV."
       }
     ],
     "roles": [
