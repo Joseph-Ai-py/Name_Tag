@@ -782,9 +782,13 @@ def validate_page_result(
     prior_pages = prior_pages or {}
     if page_id in {"07", "08"}:
         expected_ids = {"07": {"P1", "P2"}, "08": {"P3", "P4"}}[page_id]
-        actual_ids = {str(item.get("persona_id")) for item in data.get("personas", [])}
-        if actual_ids != expected_ids:
-            errors.append(f"page {page_id} persona IDs must be {sorted(expected_ids)}")
+        personas = data.get("personas")
+        if not isinstance(personas, list) or not all(isinstance(item, dict) for item in personas):
+            errors.append("personas must be an array of JSON objects")
+        else:
+            actual_ids = {str(item.get("persona_id")) for item in personas}
+            if actual_ids != expected_ids or len(personas) != len(expected_ids):
+                errors.append(f"page {page_id} persona IDs must be {sorted(expected_ids)} exactly once")
     if page_id == "04" and "00" in prior_pages:
         expected_name = prior_pages["00"].get("data", {}).get("brand_name")
         actual_name = data.get("naming", {}).get("name")
