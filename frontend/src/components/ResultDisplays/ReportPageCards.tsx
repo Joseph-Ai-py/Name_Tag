@@ -37,6 +37,22 @@ function DataValue({ value }: { value: unknown }) {
   return <span className="whitespace-pre-wrap break-words">{renderInlineEmphasis(String(value))}</span>;
 }
 
+
+function valueFitPresentation(data: Record<string, unknown>) {
+  // Publication coordinates are calculated by the backend. Draft scores can change
+  // independently, so do not present cached coordinates as verified.
+  const { computed_coordinates: _cached, ...rest } = data;
+  const vpcs = rest.persona_vpcs;
+  return {
+    ...rest,
+    ...(Array.isArray(vpcs) ? { persona_vpcs: vpcs.map(item => {
+      if (!item || typeof item !== "object" || Array.isArray(item)) return item;
+      const { computed_coordinates: _coordinate, ...fields } = item as Record<string, unknown>;
+      return fields;
+    }) } : {}),
+  };
+}
+
 export function ReportPageCards({
   pages,
   pageIds,
@@ -55,7 +71,8 @@ export function ReportPageCards({
     return <details key={id} className="rounded-2xl border border-stone-200 bg-white p-4 shadow-sm" open={visible.length === 1}>
       <summary className="flex cursor-pointer list-none flex-wrap items-center justify-between gap-2 font-semibold text-stone-900"><span>{id} · {page.title}</span><span className="text-xs font-medium text-stone-500">{page.status} · {page.evidence_type || "출처 유형 미기록"} · 신뢰도 {page.confidence || "미기록"}</span></summary>
       <div className="mt-4 space-y-4">
-        <DataValue value={page.data} />
+        {id === "10" && <p className="text-sm text-amber-800">좌표 검증 필요: PDF 및 보고서 번들 생성 시 백엔드에서 다시 계산합니다.</p>}
+        <DataValue value={id === "10" ? valueFitPresentation(page.data) : page.data} />
         {page.source_ids?.length ? <p className="border-t border-stone-100 pt-3 text-xs text-stone-500">출처 ID: {page.source_ids.join(", ")}</p> : null}
         {page.validation_notes?.length ? <ul className="list-disc space-y-1 pl-5 text-xs text-amber-800">{page.validation_notes.map((note, index) => <li key={index}>{note}</li>)}</ul> : null}
         <button type="button" className="btn-secondary px-3 py-2 text-sm" disabled={busy} onClick={() => onRegenerate(id)}>이 페이지 다시 생성</button>
