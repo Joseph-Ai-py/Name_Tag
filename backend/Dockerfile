@@ -38,8 +38,6 @@ RUN pip install --no-cache-dir -r requirements.txt
 # Copy backend code
 COPY backend/ /app/backend/
 COPY notebook_backend/ /app/notebook_backend/
-COPY utils/ /app/utils/
-COPY services/ /app/services/
 
 # Create logs directory
 RUN mkdir -p /logs

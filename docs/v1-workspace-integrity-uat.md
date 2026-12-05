@@ -108,3 +108,13 @@ Parent 7f60c8b2b9f659a480470077c982ea6df430383f; Draft PR #7. Implemented draft-
 
 ## NT-V1-AI-RESEARCH-08 · 2026-12-01 KST
 Parent 9af611bebc5055d343c3f99fc6624bb2d2d19059, Draft PR #7. Parent CI https://github.com/Joseph-Ai-py/Name_Tag/actions/runs/46426309957 reported success; job logs not independently read. Small import integrity fix: reject array-coerced search attempt statuses and duplicate DOI identities even when discovery IDs differ. Added regression covering malformed statuses and duplicate DOI. No change to approval policy. New tests not executed yet; no live calls, PDF or UAT. Notion sync pending from previous entries. Rollback: revert feature commit. Next: verify exact HEAD CI, UI approval regression and durable provenance linking, then field-scoped generation context.
+
+## NT-ROOT-UPLOAD-01 · 2026-12-01 18:29 KST
+
+계획 — 기준 main fd4d87216bd6f0e918928db14c48c35ce2d0ed26, fix/root-upload-persistence. 같은 이름을 재사용해도 두 업로드의 내용과 목록이 각각 보존되어야 한다. 기존 SQLite 경로와 기존 파일은 유지한다. 적용 단위는 루트 업로드 API와 개발용 Compose이다.
+
+실행 — backend/routers/uploads.py에서 서버가 고유 파일을 생성하고 스트리밍 복사한다. DB 저장 실패 시 이번 파일만 정리한다. 목록은 FastAPI 응답 모델로 직렬화한다. backend/models/uploads.py에서 생성 시각을 요청별로 계산한다. docker-compose.yml은 파일용 볼륨을 /app/assets/uploads에 연결하며 SQLite는 기존 backend 바인드 마운트에 둔다. backend/Dockerfile의 존재하지 않는 루트 utils, services 복사를 제거했다.
+
+검증 — backend/tests/test_uploads.py 추가. 초기 3건 실패를 재현했다. 수정 후 중복 파일, 경로 입력 거부, DB 실패 정리, 기존 인덱스 호환을 검사한다. Work Python 3.12에서 pytest -q backend/tests, frontend에서 npm ci, npm test -- --run, npm run build 실행. CI는 PR의 해당 SHA를 확인한다. Docker 엔진 재생성, Playwright, 실사용 UAT 미실행. 시장조사나 PDF 내용 변경 없음. Notion Main 범위 프로젝트 검색에서 대상이 확인되지 않아 동기화 대기.
+
+재개 — Docker 엔진에서 임시 프로젝트로 동일 파일명 두 건을 업로드하고 볼륨을 유지한 채 컨테이너를 재생성한 뒤 인덱스와 두 파일의 바이트를 대조한다. 기존 설치의 컨테이너를 교체하기 전 /app/assets/uploads와 SQLite의 별도 백업 및 새 볼륨으로의 파일 이관이 필요하다. 롤백은 코드 커밋 되돌림 및 업로드 볼륨 보존. 크기·형식·접근 정책과 전체 브라우저 E2E는 별도 과제다.

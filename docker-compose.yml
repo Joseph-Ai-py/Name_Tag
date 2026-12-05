@@ -13,8 +13,7 @@ services:
     volumes:
       # [수정됨] 컨테이너 안에서도 /app/backend 구조가 유지되도록 매핑 경로를 수정했습니다.
       - ./backend:/app/backend
-      - ./utils:/utils
-      - ./services:/services
+      - upload_files:/app/assets/uploads
       - ./logs:/logs
       - ./notebook_backend:/app/notebook_backend
     # [수정됨] backend 폴더 안의 main.py를 바라보도록 실행 명령어를 수정했습니다.
@@ -39,5 +38,6 @@ services:
       - backend
 
 volumes:
+  upload_files:
   backend_data:
   logs:
