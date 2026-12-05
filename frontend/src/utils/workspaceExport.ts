@@ -1,4 +1,5 @@
 import { useBrandStore, type BrandStore, type ReportV2Workspace } from "../store/brandStore";
+import { createApiRequestError } from "../api/client";
 const base = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 function download(blob: Blob, filename: string) {
   const url = URL.createObjectURL(blob);
@@ -21,7 +22,7 @@ export async function exportWorkspaceBundle(workspace: ReportV2Workspace, curren
     method: "POST", headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ workspace: snapshot, current_step: currentStep }),
   });
-  if (!response.ok) throw new Error(await response.text());
+  if (!response.ok) throw createApiRequestError("/pdf/workspace-bundle", response.status);
   let bundle = await response.blob();
   if (drafts && Object.keys(drafts).length) {
     bundle = await addLocalDraft(bundle, drafts);

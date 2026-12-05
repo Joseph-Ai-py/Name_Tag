@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { generateReportV2Interview, generateReportV2Page, getOCandidates, getReportV2Meta, getReportV2Plan, type ReportV2Page } from "../api/client";
 import { InterviewCard, type SubmittedInterviewAnswer } from "../components/InterviewCard";
 import { CandidateSelector } from "../components/CandidateSelector";
@@ -76,6 +76,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
   const [currentInterview, setCurrentInterview] = useState<Interview | null>(null);
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
+  const requestInFlight = useRef(false);
 
   useEffect(() => { setBrandDraft(state.brand); }, [state.brand]);
 
@@ -126,7 +127,8 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
 
   const generateBrandCandidates = async () => {
     const answers = state.answers.brand || [];
-    if (!answers.length) return;
+    if (!answers.length || requestInFlight.current) return;
+    requestInFlight.current = true;
     setBusy("brand-candidates"); setError("");
     try {
       const interviewText = answers.map((answer) => `${answer.question_id}. ${answer.question_text}\n선택: ${answer.selected_option}\n직접 입력: ${answer.user_input}`).join("\n\n");
@@ -152,7 +154,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       setState((previous) => ({ ...previous, brandCandidates: candidates, selectedBrandInfo: null, marketResearchRuns: [] }));
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : "브랜드 후보 생성에 실패했습니다.");
-    } finally { setBusy(""); }
+    } finally { requestInFlight.current = false; setBusy(""); }
   };
 
   const selectBrandCandidate = useCallback((candidate: Record<string, string>) => {
@@ -174,7 +176,8 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
     setSelectedInterviewId(availableInterviewIds[0] || "");
   }, [section, plan.ready_interview_ids.join("|"), selectedInterviewId]);
   const createInterview = async () => {
-    if (!selectedInterviewId) return;
+    if (!selectedInterviewId || requestInFlight.current) return;
+    requestInFlight.current = true;
     setBusy(`interview:${selectedInterviewId}`); setError("");
     try {
       const result = await generateReportV2Interview(selectedInterviewId, context) as Interview;
@@ -182,7 +185,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
       setCurrentInterview(result);
       setState((previous) => ({ ...previous, interviews: { ...previous.interviews, [selectedInterviewId]: result } }));
     } catch (reason) { setError(reason instanceof Error ? reason.message : "인터뷰 생성에 실패했습니다."); }
-    finally { setBusy(""); }
+    finally { requestInFlight.current = false; setBusy(""); }
   };
 
   const saveInterviewAnswers = (submitted: SubmittedInterviewAnswer[]) => {
@@ -202,6 +205,8 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
   };
 
   const createPage = async (pageId: string, regenerate = false) => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setBusy(`page:${pageId}`); setError("");
     try {
       const result = await generateReportV2Page(pageId, { context, regenerate, conditional_decisions: state.conditional }) as { page: ReportV2Page; invalidated_page_ids: string[] };
@@ -212,7 +217,7 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
         return { ...previous, pages };
       });
     } catch (reason) { setError(reason instanceof Error ? reason.message : "페이지 생성에 실패했습니다."); }
-    finally { setBusy(""); }
+    finally { requestInFlight.current = false; setBusy(""); }
   };
 
   const updatePage = (pageId: string, data: Record<string, unknown>) => setState((previous) => previous.pages[pageId]
@@ -220,10 +225,12 @@ export function ReportV2Studio({ section = "brand" }: { section?: StudioSection 
     : previous);
 
   const exportPdf = async () => {
+    if (requestInFlight.current) return;
+    requestInFlight.current = true;
     setBusy("pdf"); setError("");
     try { await exportWorkspaceBundle(state, useBrandStore.getState().currentStep, includeDrafts); }
     catch (reason) { setError(reason instanceof Error ? reason.message : "PDF 생성에 실패했습니다."); }
-    finally { setBusy(""); }
+    finally { requestInFlight.current = false; setBusy(""); }
   };
 
   const inputClass = "w-full rounded-xl border border-light-border bg-white px-4 py-3 text-light-text dark:border-dark-border dark:bg-dark-bg dark:text-dark-text";

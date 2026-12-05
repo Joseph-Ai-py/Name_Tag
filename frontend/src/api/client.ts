@@ -3,11 +3,11 @@ const BASE_URL = (import.meta.env.VITE_API_URL || "/api").replace(/\/$/, "");
 
 // 디버깅 로거
 export const apiLogger = {
-  info: (message: string, data?: unknown) => {
-    console.log(`[NameTag API] ${message}`, data || "");
+  info: (message: string, _data?: unknown) => {
+    console.log(`[NameTag API] ${message}`);
   },
-  error: (message: string, error?: unknown) => {
-    console.error(`[NameTag API ERROR] ${message}`, error || "");
+  error: (message: string, _error?: unknown) => {
+    console.error(`[NameTag API ERROR] ${message}`);
   },
   timing: (endpoint: string, startTime: number) => {
     const duration = performance.now() - startTime;
@@ -15,11 +15,94 @@ export const apiLogger = {
   },
 };
 
+type ApiFailureCategory =
+  | "요청 형식"
+  | "인증 설정"
+  | "권한 설정"
+  | "모델 또는 경로 설정"
+  | "사용량 제한"
+  | "시간 초과"
+  | "외부 서비스"
+  | "응답 오류"
+  | "네트워크"
+  | "응답 형식"
+  | "서버 오류";
+
+export class ApiRequestError extends Error {
+  constructor(
+    readonly operation: string,
+    readonly status: number,
+    readonly code: string,
+    readonly category: ApiFailureCategory,
+    readonly retryable: boolean,
+    action: string,
+  ) {
+    const retryNotice = retryable
+      ? "재시도 가능합니다. 입력을 바꾸지 않고 다시 시도한다면 잠시 후 한 번만 실행해 주세요."
+      : "자동 재시도하지 않았습니다. 원인을 수정한 뒤 다시 실행해 주세요.";
+    super(`${operation} 실패 (${category}${status ? `, HTTP ${status}` : ""}). ${action} 기존 화면 데이터는 보존됩니다. ${retryNotice}`);
+    this.name = "ApiRequestError";
+  }
+}
+
+const GEMINI_ERROR_ACTIONS: Record<string, { category: ApiFailureCategory; action: string }> = {
+  invalid_request: { category: "요청 형식", action: "요청 내용과 JSON 스키마를 확인해 주세요." },
+  authentication_failed: { category: "인증 설정", action: "관리자에게 AI API 인증 설정을 확인해 달라고 요청하세요." },
+  permission_denied: { category: "권한 설정", action: "관리자에게 API 권한과 모델 접근 권한을 확인해 달라고 요청하세요." },
+  resource_not_found: { category: "모델 또는 경로 설정", action: "관리자에게 Gemini 모델 이름과 API 경로 설정을 확인해 달라고 요청하세요." },
+  rate_limited: { category: "사용량 제한", action: "잠시 기다린 뒤 다시 시도하거나 API 사용량과 할당량을 확인해 주세요." },
+  timeout: { category: "시간 초과", action: "연결 상태를 확인하고 잠시 후 다시 시도해 주세요." },
+  provider_unavailable: { category: "외부 서비스", action: "외부 AI 서비스 상태를 확인하고 잠시 후 다시 시도해 주세요." },
+  connection_error: { category: "네트워크", action: "서버 연결 상태를 확인하고 다시 시도해 주세요." },
+  invalid_response: { category: "응답 형식", action: "AI 응답을 JSON 데이터로 처리하지 못했습니다. 다시 시도해 주세요." },
+  market_plan_failed: { category: "응답 오류", action: "조사 범위와 요청 내용을 확인한 뒤 다시 시도해 주세요." },
+};
+
+function operationLabel(endpoint: string): string {
+  const fieldPage = endpoint.match(/^\/report-v2\/pages\/(0[0-9]|1[0-9]|2[0-4])\/field-candidate$/)?.[1];
+  if (fieldPage) return `보고서 ${fieldPage} 필드 후보 생성`;
+  const page = endpoint.match(/^\/report-v2\/pages\/(0[0-9]|1[0-9]|2[0-4])(?:\/|$)/)?.[1];
+  if (page) return `보고서 ${page} 페이지 생성`;
+  if (endpoint === "/report-v2/market-research/plan") return "AI 시장조사 계획 생성";
+  if (endpoint === "/report-v2/market-research/collect") return "시장 자료 검색";
+  if (endpoint === "/report-v2/market-research/evidence") return "시장 근거 추출";
+  if (endpoint === "/report-v2/market-research/review") return "시장 근거 검수";
+  if (endpoint === "/report-v2/quick-research") return "외부 자료 검색";
+  if (endpoint.includes("/interviews/")) return "AI 인터뷰 생성";
+  if (endpoint === "/pdf/workspace-bundle" || endpoint === "/pdf/generate-v2") return "보고서 PDF·JSON 내보내기";
+  return "요청";
+}
+
+export function createApiRequestError(
+  endpoint: string,
+  status: number,
+  serverCode?: unknown,
+  serverRetryable?: unknown,
+): ApiRequestError {
+  const operation = operationLabel(endpoint);
+  if (typeof serverCode === "string" && Object.prototype.hasOwnProperty.call(GEMINI_ERROR_ACTIONS, serverCode)) {
+    const mapped = GEMINI_ERROR_ACTIONS[serverCode];
+    const retryable = typeof serverRetryable === "boolean"
+      ? serverRetryable
+      : ["rate_limited", "timeout", "provider_unavailable", "connection_error"].includes(serverCode);
+    return new ApiRequestError(operation, status, serverCode, mapped.category, retryable, mapped.action);
+  }
+  if (status === 400) return new ApiRequestError(operation, status, "invalid_request", "요청 형식", false, "필수 입력과 데이터 형식을 확인한 뒤 수정해 주세요.");
+  if (status === 401) return new ApiRequestError(operation, status, "authentication_failed", "인증 설정", false, "관리자에게 AI API 인증 설정을 확인해 달라고 요청하세요.");
+  if (status === 403) return new ApiRequestError(operation, status, "permission_denied", "권한 설정", false, "관리자에게 API 권한과 모델 접근 권한을 확인해 달라고 요청하세요.");
+  if (status === 404) return new ApiRequestError(operation, status, "resource_not_found", "모델 또는 경로 설정", false, "관리자에게 모델 이름과 API 경로 설정을 확인해 달라고 요청하세요.");
+  if (status === 408 || status === 504) return new ApiRequestError(operation, status, "timeout", "시간 초과", true, "연결 상태를 확인하고 잠시 후 다시 시도해 주세요.");
+  if (status === 429) return new ApiRequestError(operation, status, "rate_limited", "사용량 제한", true, "잠시 기다린 뒤 다시 시도하거나 API 사용량과 할당량을 확인해 주세요.");
+  if (status === 502 || status === 503) return new ApiRequestError(operation, status, "provider_unavailable", "외부 서비스", true, "외부 AI 서비스 상태를 확인하고 잠시 후 다시 시도해 주세요.");
+  if (status === 0) return new ApiRequestError(operation, 0, "network_error", "네트워크", true, "서버 연결 상태를 확인하고 다시 시도해 주세요.");
+  return new ApiRequestError(operation, status, "server_error", "서버 오류", status >= 500, "서버 상태를 확인하세요. 문제가 계속되면 관리자에게 문의해 주세요.");
+}
+
 async function apiPost(endpoint: string, body: unknown) {
   const startTime = performance.now();
   // 💡 endpoint가 '/'로 시작하지 않으면 '/'를 붙여 안전하게 결합
   const safeEndpoint = endpoint.startsWith("/") ? endpoint : `/${endpoint}`;
-  apiLogger.info(`📤 POST ${safeEndpoint}`, body);
+  apiLogger.info(`📤 POST ${safeEndpoint}`);
 
   try {
     const response = await fetch(`${BASE_URL}${safeEndpoint}`, {
@@ -29,21 +112,20 @@ async function apiPost(endpoint: string, body: unknown) {
     });
 
     if (!response.ok) {
-      const payload = await response.json().catch(() => ({}));
-      apiLogger.error(`${safeEndpoint} - Status ${response.status}`, payload);
-      
-      // Show the server's validation detail together with status and endpoint.
-      let detailMessage = "서버가 상세 오류 내용을 반환하지 않았습니다.";
-      if (payload.detail) {
-        if (typeof payload.detail === "string") {
-          detailMessage = payload.detail;
-        } else if (Array.isArray(payload.detail)) {
-          detailMessage = payload.detail.map((err: any) => `${err.loc?.join(".") || "요청"}: ${err.msg || JSON.stringify(err)}`).join("\n");
-        } else {
-          detailMessage = JSON.stringify(payload.detail);
-        }
-      }
-      throw new Error(`HTTP ${response.status} · ${safeEndpoint}\n${detailMessage}`);
+      const payload = await response.json().catch(() => null);
+      const detail = payload && typeof payload === "object" && "detail" in payload
+        ? payload.detail
+        : null;
+      const detailObject = detail && typeof detail === "object" && !Array.isArray(detail)
+        ? detail as Record<string, unknown>
+        : null;
+      apiLogger.error(`${safeEndpoint} - Status ${response.status}`);
+      throw createApiRequestError(
+        safeEndpoint,
+        response.status,
+        detailObject?.code,
+        detailObject?.retryable,
+      );
     }
 
     const data = await response.json();
@@ -51,8 +133,11 @@ async function apiPost(endpoint: string, body: unknown) {
     apiLogger.info(`✅ ${safeEndpoint} success`);
     return data;
   } catch (error) {
-    apiLogger.error(`${endpoint} - Network or parse error`, error);
-    throw error;
+    apiLogger.error(`${endpoint} - Network or parse error`);
+    if (error instanceof ApiRequestError) throw error;
+    if (error instanceof SyntaxError) throw new ApiRequestError(operationLabel(safeEndpoint), 0, "invalid_response", "응답 형식", true, "서버 응답 형식이 올바르지 않습니다. 잠시 후 다시 시도해 주세요.");
+    if (error instanceof DOMException && error.name === "AbortError") throw createApiRequestError(safeEndpoint, 504);
+    throw createApiRequestError(safeEndpoint, 0);
   }
 }
 
@@ -185,7 +270,7 @@ export async function createReportV2PdfBlob(
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ pages, brand_name: brandName }),
   });
-  if (!response.ok) throw new Error((await response.text()) || "PDF 생성에 실패했습니다.");
+  if (!response.ok) throw createApiRequestError("/pdf/generate-v2", response.status);
   return response.blob();
 }
 
@@ -278,8 +363,8 @@ export async function generatePDF(brandInfo: any, dataA: any, dataB: any, dataC:
     });
 
     if (!response.ok) {
-      apiLogger.error(`PDF 생성 실패 - Status ${response.status}`, await response.text());
-      throw new Error("PDF 생성 실패");
+      apiLogger.error(`PDF 생성 실패 - Status ${response.status}`);
+      throw createApiRequestError("/pdf/generate", response.status);
     }
 
     const blob = await response.blob();
@@ -314,7 +399,7 @@ export async function searchQuickResearch(query: string): Promise<QuickResearchS
   const response = await fetch(`${BASE_URL}/report-v2/quick-research`, {
     method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ query: q }),
   });
-  if (!response.ok) throw new Error("외부 자료 검색 실패 (HTTP " + response.status + ")");
+  if (!response.ok) throw createApiRequestError("/report-v2/quick-research", response.status);
   const result = await response.json();
   if (result.provider !== "Crossref" || result.verification !== "metadata_only" ||
       !Array.isArray(result.sources) || result.sources.length > 5 ||
@@ -335,11 +420,7 @@ export type MarketDiscovery = {
   verification:"metadata_only"; report_ready:false;
 };
 async function marketResearchPost<T>(path:string,body:unknown):Promise<T>{
-  const response=await fetch(`${BASE_URL}/report-v2/market-research/${path}`,{
-    method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body),
-  });
-  if(!response.ok) throw new Error("시장조사 요청 실패 (HTTP "+response.status+")");
-  return response.json();
+  return apiPost(`/report-v2/market-research/${path}`, body) as Promise<T>;
 }
 export const createMarketResearchPlan=(scope:MarketScope,consent:boolean)=>
   marketResearchPost<MarketPlan>("plan",{scope,consent});

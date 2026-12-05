@@ -62,8 +62,105 @@ def parse_ai_response(raw_text: str) -> dict[str, Any]:
         raise ValueError("AI 응답 JSON 객체가 닫히지 않았습니다.")
 
 
-def _is_retryable(error_text: str) -> bool:
-    return any(code in error_text for code in ["429", "500", "502", "503"])
+class GeminiRequestError(RuntimeError):
+    """Redacted provider failure with stable retry metadata for API callers."""
+
+    def __init__(
+        self, category: str, status_code: int | None, retryable: bool
+    ) -> None:
+        self.category = category
+        self.status_code = status_code
+        self.retryable = retryable
+        status = f" HTTP {status_code}" if status_code is not None else ""
+        super().__init__(
+            f"Gemini request failed: {category}{status}; "
+            f"retryable={'true' if retryable else 'false'}."
+        )
+
+
+_STATUS_NAMES = {
+    "invalid_argument": 400,
+    "unauthenticated": 401,
+    "permission_denied": 403,
+    "not_found": 404,
+    "resource_exhausted": 429,
+    "internal": 500,
+    "unavailable": 503,
+    "deadline_exceeded": 504,
+    "too_many_requests": 429,
+}
+
+
+def _status_code(exc: Exception) -> int | None:
+    for attribute in ("status_code", "code", "status"):
+        value = getattr(exc, attribute, None)
+        if isinstance(value, int) and not isinstance(value, bool):
+            return value
+        if isinstance(value, str):
+            stripped = value.strip()
+            if stripped.isdigit():
+                return int(stripped)
+            normalized = stripped.casefold().replace(" ", "_")
+            mapped = _STATUS_NAMES.get(normalized)
+            if mapped is not None:
+                return mapped
+            match = re.match(r"^(408|429|[45]\d{2})(?:\b|$)", stripped)
+            if match:
+                return int(match.group(1))
+    match = re.search(
+        r"\b(?:status(?:_code)?|http)\s*[:=]?\s*([45]\d{2})\b",
+        str(exc),
+        re.IGNORECASE,
+    )
+    if match:
+        return int(match.group(1))
+    return None
+
+
+def _error_category(exc: Exception, status: int | None) -> str:
+    if status == 429:
+        return "rate_limited"
+    if status in {408, 504} or isinstance(exc, TimeoutError) or "timeout" in type(exc).__name__.casefold():
+        return "timeout"
+    if status is not None and 500 <= status <= 599:
+        return "provider_unavailable"
+    if status == 400:
+        return "invalid_request"
+    if status == 401:
+        return "authentication_failed"
+    if status == 403:
+        return "permission_denied"
+    if status == 404:
+        return "resource_not_found"
+    if isinstance(exc, ConnectionError) or "connection" in type(exc).__name__.casefold():
+        return "connection_error"
+    if isinstance(exc, (ValueError, TypeError)):
+        return "invalid_response"
+    return "provider_error"
+
+
+def _is_retryable(exc: Exception) -> bool:
+    status = _status_code(exc)
+    return (
+        status == 408
+        or status == 429
+        or status is not None and 500 <= status <= 599
+        or isinstance(exc, (TimeoutError, ConnectionError))
+        or any(word in type(exc).__name__.casefold() for word in ("timeout", "connection"))
+    )
+
+
+def _safe_gemini_error(exc: Exception) -> GeminiRequestError:
+    status = _status_code(exc)
+    retryable = _is_retryable(exc)
+    return GeminiRequestError(_error_category(exc, status), status, retryable)
+
+
+def _create_gemini_client(api_key: str):
+    try:
+        return genai.Client(api_key=api_key)
+    except Exception as exc:
+        raise _safe_gemini_error(exc) from None
 
 
 # -----------------------------------------------------------------------------
@@ -82,7 +179,7 @@ def request_gemini_with_schema(
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY가 설정되지 않았습니다.")
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = _create_gemini_client(GEMINI_API_KEY)
     
     # 스키마 강제 설정 (JSON 강제 + Pydantic 도면 주입)
     config = types.GenerateContentConfig(
@@ -121,12 +218,11 @@ def request_gemini_with_schema(
             return validated.model_dump(mode="json")
 
         except Exception as exc:
-            error_text = str(exc)
-            if _is_retryable(error_text) and attempt < max_retries:
+            if _is_retryable(exc) and attempt < max_retries:
                 attempt += 1
                 time.sleep(10 + attempt * 5)
                 continue
-            raise
+            raise _safe_gemini_error(exc) from None
 
 
 def request_gemini_text(
@@ -139,7 +235,7 @@ def request_gemini_text(
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY가 설정되지 않았습니다.")
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = _create_gemini_client(GEMINI_API_KEY)
 
     generation_config = {
         'temperature': 1,
@@ -161,19 +257,18 @@ def request_gemini_text(
             return parse_ai_response(interaction.output_text or "")
 
         except Exception as exc:
-            error_text = str(exc)
-            if _is_retryable(error_text) and attempt < max_retries:
+            if _is_retryable(exc) and attempt < max_retries:
                 attempt += 1
                 time.sleep(90)
                 continue
-            raise
+            raise _safe_gemini_error(exc) from None
 
 
 def request_gemini_image(prompt: str, max_retries: int = 3) -> bytes | None:
     if not GEMINI_IMAGE_API_KEY:
         raise RuntimeError("GEMINI_IMAGE_API_KEY가 설정되지 않았습니다.")
 
-    client = genai.Client(api_key=GEMINI_IMAGE_API_KEY)
+    client = _create_gemini_client(GEMINI_IMAGE_API_KEY)
 
     generation_config = {
         'response_modalities': ['IMAGE']
@@ -197,19 +292,18 @@ def request_gemini_image(prompt: str, max_retries: int = 3) -> bytes | None:
             return None
 
         except Exception as exc:
-            error_text = str(exc)
-            if _is_retryable(error_text) and attempt < max_retries:
+            if _is_retryable(exc) and attempt < max_retries:
                 attempt += 1
                 time.sleep(30)
                 continue
-            raise
+            raise _safe_gemini_error(exc) from None
 
 
 def request_gemini_text_with_model(prompt: str, model: str, max_retries: int = 6) -> dict[str, Any]:
     if not GEMINI_API_KEY:
         raise RuntimeError("GEMINI_API_KEY가 설정되지 않았습니다.")
 
-    client = genai.Client(api_key=GEMINI_API_KEY)
+    client = _create_gemini_client(GEMINI_API_KEY)
     attempt = 0
     while True:
         try:
@@ -220,12 +314,11 @@ def request_gemini_text_with_model(prompt: str, model: str, max_retries: int = 6
             )
             return parse_ai_response(response.text or "")
         except Exception as exc:
-            error_text = str(exc)
-            if _is_retryable(error_text) and attempt < max_retries:
+            if _is_retryable(exc) and attempt < max_retries:
                 attempt += 1
                 time.sleep(10 + attempt * 5)
                 continue
-            raise
+            raise _safe_gemini_error(exc) from None
 
 
 def _ensure_logs_dir():

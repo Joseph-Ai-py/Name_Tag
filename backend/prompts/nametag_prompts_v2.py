@@ -8,6 +8,7 @@ It builds one page per model call so downstream code can validate and render eac
 from __future__ import annotations
 
 import json
+import re
 from copy import deepcopy
 from typing import Any, Callable
 
@@ -328,16 +329,27 @@ REQUIRED_DATA_KEYS = {
 def build_consistency_manifest(pages: dict[str, dict[str, Any]]) -> dict[str, Any]:
     """Extract shared identities and decisions from validated upstream pages."""
     def data(page_id: str) -> dict[str, Any]:
-        return pages.get(page_id, {}).get("data", {})
+        page = pages.get(page_id)
+        if not isinstance(page, dict):
+            return {}
+        page_data = page.get("data", {})
+        return page_data if isinstance(page_data, dict) else {}
 
     brand_name = data("00").get("brand_name")
     if not brand_name:
-        brand_name = data("04").get("naming", {}).get("name")
+        naming = data("04").get("naming")
+        brand_name = naming.get("name") if isinstance(naming, dict) else None
     persona_by_id: dict[str, Any] = {}
     for page_id in ("07", "08"):
-        for persona in data(page_id).get("personas", []):
-            if persona.get("persona_id"):
-                persona_by_id[persona["persona_id"]] = {
+        personas = data(page_id).get("personas", [])
+        if not isinstance(personas, list):
+            continue
+        for persona in personas:
+            if not isinstance(persona, dict):
+                continue
+            persona_id = persona.get("persona_id")
+            if isinstance(persona_id, str) and persona_id:
+                persona_by_id[persona_id] = {
                     key: persona.get(key)
                     for key in (
                         "persona_id", "segment", "customer_jobs", "pains", "gains",
@@ -347,15 +359,26 @@ def build_consistency_manifest(pages: dict[str, dict[str, Any]]) -> dict[str, An
                 }
     swot_ids = []
     for group in ("strengths", "weaknesses", "opportunities", "threats"):
-        swot_ids.extend(item.get("id") for item in data("14").get(group, []) if item.get("id"))
+        items = data("14").get(group, [])
+        if isinstance(items, list):
+            swot_ids.extend(
+                item["id"] for item in items
+                if isinstance(item, dict) and isinstance(item.get("id"), str) and item["id"]
+            )
     positioning = data("05")
     competitor_data = data("13").get("competitors", [])
+    if not isinstance(competitor_data, list):
+        competitor_data = []
     evidence_sources = data("24").get("sources", [])
+    if not isinstance(evidence_sources, list):
+        evidence_sources = []
+    positioning_axes = positioning if isinstance(positioning, dict) else {}
+    story = data("04").get("story")
     return {
         "brand_name": brand_name,
         "brand_essence": data("02").get("brand_essence"),
         "core_values": data("03").get("core_values", []),
-        "brand_promise": data("04").get("story", {}).get("promise"),
+        "brand_promise": story.get("promise") if isinstance(story, dict) else None,
         "business_stage": data("06").get("business_stage"),
         "products_services": data("06").get("products_services"),
         "persona_ids": sorted(persona_by_id),
@@ -363,15 +386,17 @@ def build_consistency_manifest(pages: dict[str, dict[str, Any]]) -> dict[str, An
         "competitors": [
             {key: item.get(key) for key in ("competitor_id", "name", "type") if key in item}
             for item in competitor_data
+            if isinstance(item, dict)
         ],
         "positioning_axes": {
-            "axis_x": positioning.get("axis_x"),
-            "axis_y": positioning.get("axis_y"),
+            "axis_x": positioning_axes.get("axis_x"),
+            "axis_y": positioning_axes.get("axis_y"),
         } if positioning else {},
         "swot_factor_ids": sorted(swot_ids),
         "color_palette": data("19").get("color_palette", []),
         "source_ids": sorted(
-            source.get("source_id") for source in evidence_sources if source.get("source_id")
+            source["source_id"] for source in evidence_sources
+            if isinstance(source, dict) and isinstance(source.get("source_id"), str) and source["source_id"]
         ),
         "completed_page_ids": sorted(pages),
     }
@@ -664,13 +689,29 @@ def apply_backend_calculations(page_id: str, result: dict[str, Any]) -> dict[str
 
 
 def validate_tows_factor_links(
-    tows_strategies: dict[str, list[dict[str, Any]]], swot_factor_ids: set[str]
+    tows_strategies: Any, swot_factor_ids: set[str]
 ) -> list[str]:
     """Ensure every TOWS strategy links only to factors produced on the SWOT page."""
     errors: list[str] = []
+    if not isinstance(tows_strategies, dict):
+        return ["TOWS strategies must be an object"]
     for strategy_type in ("SO", "WO", "ST", "WT"):
-        for strategy in tows_strategies.get(strategy_type, []):
-            for factor_id in strategy.get("linked_factors", []):
+        strategies = tows_strategies.get(strategy_type, [])
+        if not isinstance(strategies, list):
+            errors.append(f"{strategy_type} strategies must be an array of objects")
+            continue
+        for strategy in strategies:
+            if not isinstance(strategy, dict):
+                errors.append(f"{strategy_type} strategies must contain objects")
+                continue
+            linked_factors = strategy.get("linked_factors", [])
+            if not isinstance(linked_factors, list):
+                errors.append(f"{strategy_type} linked_factors must be an array")
+                continue
+            for factor_id in linked_factors:
+                if not isinstance(factor_id, str) or not factor_id:
+                    errors.append(f"{strategy_type} linked factor IDs must be non-empty strings")
+                    continue
                 if factor_id not in swot_factor_ids:
                     errors.append(
                         f"{strategy.get('strategy_id', strategy_type)} references unknown SWOT factor {factor_id}"
@@ -678,7 +719,7 @@ def validate_tows_factor_links(
     return errors
 
 
-def validate_page_result(
+def _validate_page_result(
     page_id: str,
     result: dict[str, Any],
     prior_pages: dict[str, dict[str, Any]] | None = None,
@@ -776,8 +817,14 @@ def validate_page_result(
                         errors.append("positioning factor scores need reasoning")
     if page_id == "14":
         for group, prefix in (("strengths", "S"), ("weaknesses", "W"), ("opportunities", "O"), ("threats", "T")):
-            for item in data.get(group, []):
-                if not str(item.get("id", "")).startswith(prefix):
+            items = data.get(group, [])
+            if not isinstance(items, list):
+                errors.append(f"{group} must be an array of objects")
+                continue
+            for item in items:
+                if not isinstance(item, dict):
+                    errors.append(f"{group} items must be objects")
+                elif not str(item.get("id", "")).startswith(prefix):
                     errors.append(f"{group} item IDs must start with {prefix}")
     prior_pages = prior_pages or {}
     if page_id in {"07", "08"}:
@@ -790,62 +837,91 @@ def validate_page_result(
             if actual_ids != expected_ids or len(personas) != len(expected_ids):
                 errors.append(f"page {page_id} persona IDs must be {sorted(expected_ids)} exactly once")
     if page_id == "04" and "00" in prior_pages:
-        expected_name = prior_pages["00"].get("data", {}).get("brand_name")
-        actual_name = data.get("naming", {}).get("name")
+        prior_cover = prior_pages["00"]
+        cover_data = prior_cover.get("data", {}) if isinstance(prior_cover, dict) else {}
+        expected_name = cover_data.get("brand_name") if isinstance(cover_data, dict) else None
+        naming = data.get("naming", {})
+        actual_name = naming.get("name") if isinstance(naming, dict) else None
         if expected_name and actual_name != expected_name:
             errors.append("naming.name must match the selected brand_name on page 00")
     if page_id in {"09", "10", "18"} and prior_pages:
         expected_persona_ids = set(build_consistency_manifest(prior_pages)["persona_ids"])
         if page_id == "09":
+            comparison = data.get("comparison", [])
+            if not isinstance(comparison, list) or not all(isinstance(item, dict) for item in comparison):
+                errors.append("comparison must be an array of objects")
+                comparison = []
             actual_ids = {
                 str(item.get("persona_id"))
-                for item in data.get("comparison", [])
+                for item in comparison
                 if item.get("persona_id")
             }
-            if len(actual_ids) != len(data.get("comparison", [])):
+            if len(actual_ids) != len(comparison):
                 errors.append("each comparison row must reference one persona_id")
         elif page_id == "10":
-            actual_ids = {str(item.get("persona_id")) for item in data.get("persona_vpcs", [])}
+            vpcs = data.get("persona_vpcs", [])
+            if not isinstance(vpcs, list) or not all(isinstance(item, dict) for item in vpcs):
+                errors.append("persona_vpcs must be an array of objects")
+                vpcs = []
+            actual_ids = {str(item.get("persona_id")) for item in vpcs}
         else:
-            actual_ids = set(data.get("persona_ids", []))
+            persona_ids = data.get("persona_ids", [])
+            if not isinstance(persona_ids, list):
+                errors.append("persona_ids must be an array")
+                persona_ids = []
+            actual_ids = set(persona_ids)
         if expected_persona_ids and actual_ids != expected_persona_ids:
             errors.append("persona IDs must match the canonical P1–P4 set")
     if page_id == "15" and "14" in prior_pages:
         swot_ids = set(build_consistency_manifest(prior_pages)["swot_factor_ids"])
         errors.extend(validate_tows_factor_links(data, swot_ids))
-    if page_id == "10" and "07" in prior_pages and "08" in prior_pages:
-        expected_ids = set(build_consistency_manifest(prior_pages)["persona_ids"])
+    if page_id == "10":
         vpcs = data.get("persona_vpcs", [])
-        vpc_ids = {str(item.get("persona_id")) for item in vpcs}
-        if vpc_ids != expected_ids:
-            errors.append("page 10 must contain one VPC for each canonical persona ID")
+        if not isinstance(vpcs, list) or not all(isinstance(item, dict) for item in vpcs):
+            errors.append("persona_vpcs must be an array of objects")
         inputs = data.get("value_fit_inputs", {})
         if not isinstance(inputs, dict):
             errors.append("value_fit_inputs must be an object keyed by canonical persona ID")
             inputs = {}
+        else:
+            for persona_id, factors in inputs.items():
+                if not isinstance(factors, dict):
+                    errors.append(f"{persona_id} value_fit_inputs must be an object")
+                    continue
+                if set(factors) != {"S", "F", "I", "A", "P", "G", "D", "C"}:
+                    errors.append(f"{persona_id} must include S/F/I/A/P/G/D/C scores")
+                    continue
+                for factor_id, score_data in factors.items():
+                    score = score_data.get("score") if isinstance(score_data, dict) else score_data
+                    unmeasured = result.get("status") == "insufficient_data" and isinstance(score_data, dict) and "score" in score_data and score is None
+                    if not unmeasured and (type(score) not in (int, float) or not 0 <= score <= 100):
+                        errors.append(f"{persona_id}.{factor_id} score must be 0–100")
+                    if isinstance(score_data, dict) and not score_data.get("reasoning"):
+                        errors.append(f"{persona_id}.{factor_id} needs reasoning")
+    if page_id == "10" and "07" in prior_pages and "08" in prior_pages:
+        expected_ids = set(build_consistency_manifest(prior_pages)["persona_ids"])
+        vpcs = data.get("persona_vpcs", [])
+        if not isinstance(vpcs, list) or not all(isinstance(item, dict) for item in vpcs):
+            vpcs = []
+        vpc_ids = {str(item.get("persona_id")) for item in vpcs}
+        if vpc_ids != expected_ids:
+            errors.append("page 10 must contain one VPC for each canonical persona ID")
         if set(inputs) != expected_ids:
             errors.append("value_fit_inputs must contain all and only the canonical persona IDs")
-        for persona_id, factors in inputs.items():
-            if not isinstance(factors, dict):
-                errors.append(f"{persona_id} value_fit_inputs must be an object")
-                continue
-            if set(factors) != {"S", "F", "I", "A", "P", "G", "D", "C"}:
-                errors.append(f"{persona_id} must include S/F/I/A/P/G/D/C scores")
-                continue
-            for factor_id, score_data in factors.items():
-                score = score_data.get("score") if isinstance(score_data, dict) else score_data
-                unmeasured = result.get("status") == "insufficient_data" and isinstance(score_data, dict) and "score" in score_data and score is None
-                if not unmeasured and (type(score) not in (int, float) or not 0 <= score <= 100):
-                    errors.append(f"{persona_id}.{factor_id} score must be 0–100")
-                if isinstance(score_data, dict) and not score_data.get("reasoning"):
-                    errors.append(f"{persona_id}.{factor_id} needs reasoning")
     if page_id == "13":
         competitors = data.get("competitors", [])
-        ids = [item.get("competitor_id") for item in competitors]
-        if any(not value for value in ids) or len(ids) != len(set(ids)):
-            errors.append("competitors must have unique, non-empty competitor_id values")
-        if result.get("status") == "complete" and not 3 <= len(competitors) <= 5:
-            errors.append("page 13 should prioritize 3 to 5 competitors")
+        if not isinstance(competitors, list) or not all(isinstance(item, dict) for item in competitors):
+            errors.append("competitors must be an array of objects")
+        else:
+            ids = [item.get("competitor_id") for item in competitors]
+            try:
+                unique_ids = len(ids) == len(set(ids))
+            except TypeError:
+                unique_ids = False
+            if any(not value for value in ids) or not unique_ids:
+                errors.append("competitors must have unique, non-empty competitor_id values")
+            if result.get("status") == "complete" and not 3 <= len(competitors) <= 5:
+                errors.append("page 13 should prioritize 3 to 5 competitors")
     if page_id == "05" and "13" in prior_pages:
         expected_entities = {"our_idea"} | {
             str(item.get("competitor_id"))
@@ -858,7 +934,11 @@ def validate_page_result(
     if page_id == "16":
         allowed_statuses = {"validated", "assumption", "to_validate"}
         for block in REQUIRED_DATA_KEYS["16"][:-1]:
-            for item in data.get(block, []):
+            items = data.get(block, [])
+            if not isinstance(items, list) or not all(isinstance(item, dict) for item in items):
+                errors.append(f"BMC {block} must be an array of objects")
+                continue
+            for item in items:
                 if item.get("status") not in allowed_statuses:
                     errors.append(f"BMC {block} items need a valid status")
                 if "evidence" not in item or "source_ids" not in item or "validation_method" not in item:
@@ -876,14 +956,64 @@ def validate_page_result(
     return errors
 
 
+def validate_page_result(
+    page_id: str,
+    result: Any,
+    prior_pages: dict[str, dict[str, Any]] | None = None,
+) -> list[str]:
+    """Validate untrusted model output without leaking structural exceptions."""
+    if not isinstance(result, dict):
+        return ["page result must be a JSON object"]
+    try:
+        return _validate_page_result(page_id, result, prior_pages)
+    except (AttributeError, TypeError, KeyError, IndexError, ValueError) as exc:
+        return [
+            "page contains malformed nested structures "
+            f"({type(exc).__name__}); repair objects and arrays to match the page contract"
+        ]
+
+
+def _merge_repaired_result(
+    prior: Any, repaired: Any, errors: list[str] | None = None
+) -> Any:
+    """Overlay a repair while retaining fields the repair omitted."""
+    if not isinstance(prior, dict) or not isinstance(repaired, dict):
+        return repaired
+    errors = errors or []
+    merged = deepcopy(prior)
+    for key, value in repaired.items():
+        if isinstance(value, dict) and isinstance(merged.get(key), dict):
+            merged[key] = _merge_repaired_result(merged[key], value, errors)
+        elif value is None or value == [] or value == "" or value == {}:
+            field_has_error = (
+                any(error == "data must be an object" for error in errors)
+                if key == "data"
+                else any(
+                    re.search(rf"(?<![\w]){re.escape(str(key))}(?![\w])", error)
+                    for error in errors
+                )
+            )
+            if not merged.get(key) or field_has_error:
+                merged[key] = deepcopy(value)
+        else:
+            merged[key] = deepcopy(value)
+    return merged
+
+
 def build_repair_prompt(
     page_id: str,
     prior_result: dict[str, Any],
     errors: list[str],
     canonical_state: dict[str, Any] | None = None,
+    generation_context: str | None = None,
 ) -> str:
     """Ask for a schema repair while preserving valid content and its evidence."""
-    return f"""수정 대상은 NAME TAG V2 보고서 {page_id} 페이지입니다.
+    context = (
+        "원래 생성 지침과 입력 컨텍스트:\n" + generation_context + "\n"
+        if generation_context
+        else ""
+    )
+    return f"""{context}수정 대상은 NAME TAG V2 보고서 {page_id} 페이지입니다.
 아래 오류만 고치고, 오류가 없는 내용·점수·근거·source_ids는 유지하세요.
 외부 사실이나 입력에 없는 값을 만들어내지 마세요.
 오류: {json.dumps(errors, ensure_ascii=False)}
@@ -891,6 +1021,15 @@ def build_repair_prompt(
 확정된 공통 기준: {json.dumps(canonical_state or {}, ensure_ascii=False, default=str)}
 페이지 계약: {json.dumps(REPORT_PAGE_SPECS[page_id], ensure_ascii=False)}
 유효한 JSON 객체 하나만 반환하세요."""
+
+
+def build_json_repair_prompt(page_id: str, generation_context: str) -> str:
+    """Retry malformed model JSON with the original user and report context intact."""
+    return f"""{generation_context}
+
+이전 응답은 유효한 JSON 객체로 파싱되지 않았습니다. 보고서 {page_id}의 전체 페이지를 다시 생성하세요.
+위의 브랜드 입력, 인터뷰 답변, 이전 페이지 데이터와 승인된 근거가 있다면 모두 유지하고,
+확인되지 않은 사실이나 수치를 만들지 마세요. 유효한 JSON 객체 하나만 반환하세요."""
 
 
 def next_report_pages(
@@ -1039,16 +1178,23 @@ class ReportHarness:
         if (page_id in self.completed_pages or page_id in context.get("pages", {})) and not regenerate:
             raise ValueError(f"page {page_id} already exists; use regenerate=True to replace it")
         context_pages = dict(context.get("pages", {}))
+        regeneration_invalidated: set[str] = set()
+        regeneration_excluded: set[str] = set()
         if regenerate:
-            invalidated = downstream_page_ids(page_id)
-            for dependent_id in invalidated:
-                self.completed_pages.pop(dependent_id, None)
+            regeneration_invalidated = downstream_page_ids(page_id)
+            regeneration_excluded = {page_id} | regeneration_invalidated
+            context_pages.pop(page_id, None)
+            for dependent_id in regeneration_invalidated:
                 context_pages.pop(dependent_id, None)
-                self.skipped_page_ids.discard(dependent_id)
-            self.invalidated_page_ids.update(invalidated)
         for invalidated_id in self.invalidated_page_ids:
             context_pages.pop(invalidated_id, None)
-        pages = {**context_pages, **self.completed_pages}
+        pages = {
+            **context_pages,
+            **{
+                key: value for key, value in self.completed_pages.items()
+                if key not in regeneration_excluded
+            },
+        }
         if REPORT_PAGE_SPECS[page_id].get("conditional"):
             if page_id not in self.conditional_decisions:
                 raise ValueError(f"set the conditional decision for page {page_id} before generation")
@@ -1071,24 +1217,49 @@ class ReportHarness:
             "skipped_page_ids": sorted(self.skipped_page_ids),
         }
         prompt = build_named_report_page_prompt(page_id, enriched_context)
-        result = self.generate_json(prompt)
-        for _ in range(self.max_repairs):
+        repairs_used = 0
+        try:
+            result = self.generate_json(prompt)
+        except Exception as exc:
+            if not self.max_repairs or not (
+                isinstance(exc, ValueError)
+                or getattr(exc, "category", None) == "invalid_response"
+            ):
+                raise
+            result = self.generate_json(build_json_repair_prompt(page_id, prompt))
+            repairs_used = 1
+        for _ in range(self.max_repairs - repairs_used):
             errors = validate_page_result(page_id, result, pages)
             if not errors:
                 result = apply_backend_calculations(page_id, result)
-                self.completed_pages[page_id] = result
-                self.invalidated_page_ids.discard(page_id)
+                self._store_generated_page(page_id, result, regeneration_invalidated)
                 return result
-            result = self.generate_json(
-                build_repair_prompt(page_id, result, errors, build_consistency_manifest(pages))
+            repaired = self.generate_json(
+                build_repair_prompt(
+                    page_id,
+                    result,
+                    errors,
+                    build_consistency_manifest(pages),
+                    generation_context=prompt,
+                )
             )
+            result = _merge_repaired_result(result, repaired, errors)
         errors = validate_page_result(page_id, result, pages)
         if errors:
             raise ValueError(f"page {page_id} failed validation: " + "; ".join(errors))
         result = apply_backend_calculations(page_id, result)
+        self._store_generated_page(page_id, result, regeneration_invalidated)
+        return result
+
+    def _store_generated_page(
+        self, page_id: str, result: dict[str, Any], invalidated: set[str]
+    ) -> None:
+        for dependent_id in invalidated:
+            self.completed_pages.pop(dependent_id, None)
+            self.skipped_page_ids.discard(dependent_id)
+        self.invalidated_page_ids.update(invalidated)
         self.completed_pages[page_id] = result
         self.invalidated_page_ids.discard(page_id)
-        return result
 
     def generate_ready_pages(
         self, context: dict[str, Any], limit: int | None = None
