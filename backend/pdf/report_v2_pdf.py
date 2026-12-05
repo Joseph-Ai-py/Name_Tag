@@ -711,7 +711,13 @@ def build_10_value_proposition_page(page: dict[str, Any]) -> str:
     for vpc in vpcs:
         if isinstance(vpc, dict):
             display_vpc = {key: value for key, value in vpc.items() if key != "computed_coordinates"}
-            cards.append(f'<article class="item-card">{_render_structured_data(display_vpc)}</article>')
+            coordinates = vpc.get("computed_coordinates")
+            if isinstance(coordinates, dict) and coordinates.get("x") is not None and coordinates.get("y") is not None:
+                coordinate_text = f'X={coordinates["x"]:g}, Y={coordinates["y"]:g}'
+            else:
+                coordinate_text = "Unmeasured"
+            cards.append(f'<article class="item-card">{_render_structured_data(display_vpc)}'
+                         f'<p>{_e(vpc.get("persona_id"))}: {_e(coordinate_text)}</p></article>')
     content = (
         f'<div class="chart-panel">{chart}<div class="chart-caption">X/Y 좌표와 사분면은 검증된 점수·가중치로 백엔드에서 계산합니다.</div></div>'
         f'<div class="item-grid vpc-grid">{"".join(cards) if cards else _render_structured_data(data)}</div>'
