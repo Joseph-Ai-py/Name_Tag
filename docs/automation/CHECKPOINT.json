@@ -69,7 +69,7 @@
     },
     {
       "id": "P1-02",
-      "status": "planning",
+      "status": "specified",
       "action": "Validate full 25-section normalized UI JSON PDF and visual QA",
       "acceptance": "Identify actual section 10 UI and existing fixture/tests; compare identical inputs, numeric values, null vs zero and manifest hashes; add regression only for verified gap or missing coverage; preserve conditional sections and existing evidence rules. No live claims or user UAT inferred.",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
@@ -107,19 +107,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "DEV",
     "cycle": 3,
     "active_task": "P1-02",
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P1-02",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "DEV",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "e6695fa4abd23fdb874d0968004729b620768eae",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 05:12 KST: exact main, operations, P0-03 HEAD read; P1-01 branch lookup HTTP 422. Read PDF router, workspaceExport, integration and UAT history. CI 47515270394 backend pytest and frontend test/build steps successful; raw logs not read. Artifact workspace-render-qa 15930457928 exists, not downloaded or inspected. Prior UAT history explicitly identifies section 10 parity as next gap. Backend recalculates publication pages; no actual mismatch established. No new runtime test.",
-      "next_action": "PL inspect actual section 10 renderer/calculator and existing populated fixture tests, then commit bounded specification. Existing CI artifact can support later QA."
+      "artifact_sha": "2755b60fdf49bfa470cc4cdb99fed81944aa163f",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/2755b60fdf49bfa470cc4cdb99fed81944aa163f/docs/automation/P1-02-value-fit-parity.md",
+      "verification": "Actual React generic renderer, PDF SVG renderer, calculator, export, existing tests and demo fixture read. Demo all null; existing calculator test covers zero/null but no cross-output numeric parity. Synthetic expected values corrected before handoff. No runtime tests. Proposed feature branch lookup HTTP 422.",
+      "next_action": "Create feature branch from verified base, reproduce stale UI with synthetic fixture, implement bounded parity regression and confirmed fixes, run tests."
     },
     "history": [
       {
@@ -251,6 +251,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 05:12 KST: exact main, operations, P0-03 HEAD read; P1-01 branch lookup HTTP 422. Read PDF router, workspaceExport, integration and UAT history. CI 47515270394 backend pytest and frontend test/build steps successful; raw logs not read. Artifact workspace-render-qa 15930457928 exists, not downloaded or inspected. Prior UAT history explicitly identifies section 10 parity as next gap. Backend recalculates publication pages; no actual mismatch established. No new runtime test.",
         "next_action": "PL inspect actual section 10 renderer/calculator and existing populated fixture tests, then commit bounded specification. Existing CI artifact can support later QA."
+      },
+      {
+        "role": "PL",
+        "task": "P1-02",
+        "from": "PL",
+        "to": "DEV",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "artifact_sha": "2755b60fdf49bfa470cc4cdb99fed81944aa163f",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/2755b60fdf49bfa470cc4cdb99fed81944aa163f/docs/automation/P1-02-value-fit-parity.md",
+        "verification": "Actual React generic renderer, PDF SVG renderer, calculator, export, existing tests and demo fixture read. Demo all null; existing calculator test covers zero/null but no cross-output numeric parity. Synthetic expected values corrected before handoff. No runtime tests. Proposed feature branch lookup HTTP 422.",
+        "next_action": "Create feature branch from verified base, reproduce stale UI with synthetic fixture, implement bounded parity regression and confirmed fixes, run tests."
       }
     ],
     "roles": [
