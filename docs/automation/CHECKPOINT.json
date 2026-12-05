@@ -37,7 +37,7 @@
     },
     {
       "id": "P0-02",
-      "status": "planning",
+      "status": "planning_blocked",
       "action": "Specify durable candidate provenance through explicit field approval; preserve manual source compatibility and existing approval gates.",
       "acceptance": "Market candidate provenance remains traceable to run/source/query/candidate index and digest after approval and draft round-trip; manual sources remain compatible; no automatic approval, fabricated evidence or generation changes. Gap retry remains separate, capped at three when specified.",
       "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
@@ -48,7 +48,8 @@
         "frontend/src/utils/marketResearchState.ts",
         "frontend/src/components/WorkspaceTools.tsx",
         "frontend/src/store/brandStore.ts"
-      ]
+      ],
+      "resume_condition": "Inspect candidate selection, store schema, import/export validators and tests; commit bounded specification."
     },
     {
       "id": "P1-01",
@@ -73,7 +74,7 @@
       "action": "Trend discovery and BRAND 2026 after evidence pipeline"
     }
   ],
-  "next": "P0-02",
+  "next": "P1-01",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -85,19 +86,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "PM",
     "cycle": 3,
-    "active_task": "P0-02",
+    "active_task": null,
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P0-02",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "PM",
       "input_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
-      "operations_head": "748ac26b3fcdc873ebcbe2ffd6b15fe37f3e250f",
+      "operations_head": "4533b8210c20b2199df35c8a9ec5a85e3ece951f",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-05 12:29 KST: main, operations and P0-03 HEAD read; main push CI 46614234813 success, job logs not read. Actual marketDraftCandidates returns composite run/source/query/index ID but WorkspaceTools.apply stores only URL/publisher/excerpt/claim/field and new SRC ID. UAT history explicitly calls for durable provenance. Static finding only; no runtime tests. Independent of P0-01 generation and P0-03 draft reset; gap retry deferred.",
-      "next_action": "PL inspect full candidate selection handler, store schema, import/export validators and existing tests; specify minimal optional provenance contract, exact matching and stale/tampered/manual cases, rollback; no product edits."
+      "verification": "2026-12-05 18:37 KST: main, operations, P0-03 feature HEAD 4df755e and checkpoint read. Prior five PL attempts reported no specification commit; unchanged checkpoint. Recovery only, not PL acceptance. No new source or runtime verification.",
+      "next_action": "PM inspect independent P1-01 storage/restore regressions against source and CI; preserve P0 holds."
     },
     "history": [
       {
@@ -174,6 +175,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-05 12:29 KST: main, operations and P0-03 HEAD read; main push CI 46614234813 success, job logs not read. Actual marketDraftCandidates returns composite run/source/query/index ID but WorkspaceTools.apply stores only URL/publisher/excerpt/claim/field and new SRC ID. UAT history explicitly calls for durable provenance. Static finding only; no runtime tests. Independent of P0-01 generation and P0-03 draft reset; gap retry deferred.",
         "next_action": "PL inspect full candidate selection handler, store schema, import/export validators and existing tests; specify minimal optional provenance contract, exact matching and stale/tampered/manual cases, rollback; no product edits."
+      },
+      {
+        "role": "PL",
+        "task": "P0-02",
+        "from": "PL",
+        "to": "PM",
+        "input_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+        "operations_head": "4533b8210c20b2199df35c8a9ec5a85e3ece951f",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-05 18:37 KST: main, operations, P0-03 feature HEAD 4df755e and checkpoint read. Prior five PL attempts reported no specification commit; unchanged checkpoint. Recovery only, not PL acceptance. No new source or runtime verification.",
+        "next_action": "PM inspect independent P1-01 storage/restore regressions against source and CI; preserve P0 holds."
       }
     ],
     "roles": [
