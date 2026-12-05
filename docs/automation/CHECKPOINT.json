@@ -69,9 +69,20 @@
     },
     {
       "id": "P1-02",
-      "status": "ready",
+      "status": "planning",
       "action": "Validate full 25-section normalized UI JSON PDF and visual QA",
-      "acceptance": "No missing fields or unsupported claims"
+      "acceptance": "Identify actual section 10 UI and existing fixture/tests; compare identical inputs, numeric values, null vs zero and manifest hashes; add regression only for verified gap or missing coverage; preserve conditional sections and existing evidence rules. No live claims or user UAT inferred.",
+      "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "scope": "First bounded slice: compare section 10 calculated values and null/zero handling across normalized publication JSON, React display and physical PDF using existing populated synthetic fixture; do not attempt all 25 sections in one change.",
+      "risk": "Backend recalculates pages before publication; UI may display stale or different coordinates. Existing successful CI and artifact do not establish field-level parity. Gap is not yet proven.",
+      "dependencies": [],
+      "source_paths": [
+        "backend/routers/pdf.py",
+        "frontend/src/utils/workspaceExport.ts",
+        "backend/prompts/nametag_prompts_v2.py",
+        "backend/pdf/report_v2_pdf.py"
+      ],
+      "resume_condition": "PL inspect actual section 10 renderer/calculator and existing populated fixture tests, then commit bounded specification. Existing CI artifact can support later QA."
     },
     {
       "id": "P2-01",
@@ -96,19 +107,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 3,
-    "active_task": null,
+    "active_task": "P1-02",
     "handoff": {
-      "role": "DEV",
-      "task": "P1-01",
-      "from": "DEV",
-      "to": "PM",
+      "role": "PM",
+      "task": "P1-02",
+      "from": "PM",
+      "to": "PL",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "803684c53da6a687e5ba119936e5009aca303218",
+      "operations_head": "e6695fa4abd23fdb874d0968004729b620768eae",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 04:42 KST: main and operations HEAD and checkpoint read; feature branch lookup returned HTTP 422 No commit found for SHA. Previous two DEV runs reported no implementation or tests; checkpoint unchanged. Recovery transition only, not implementation success.",
-      "next_action": "PM select independent ready P1-02 or P2-01 after source/CI inspection; preserve P1-01 specification and blocked status."
+      "verification": "2026-12-06 05:12 KST: exact main, operations, P0-03 HEAD read; P1-01 branch lookup HTTP 422. Read PDF router, workspaceExport, integration and UAT history. CI 47515270394 backend pytest and frontend test/build steps successful; raw logs not read. Artifact workspace-render-qa 15930457928 exists, not downloaded or inspected. Prior UAT history explicitly identifies section 10 parity as next gap. Backend recalculates publication pages; no actual mismatch established. No new runtime test.",
+      "next_action": "PL inspect actual section 10 renderer/calculator and existing populated fixture tests, then commit bounded specification. Existing CI artifact can support later QA."
     },
     "history": [
       {
@@ -229,6 +240,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 04:42 KST: main and operations HEAD and checkpoint read; feature branch lookup returned HTTP 422 No commit found for SHA. Previous two DEV runs reported no implementation or tests; checkpoint unchanged. Recovery transition only, not implementation success.",
         "next_action": "PM select independent ready P1-02 or P2-01 after source/CI inspection; preserve P1-01 specification and blocked status."
+      },
+      {
+        "role": "PM",
+        "task": "P1-02",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "e6695fa4abd23fdb874d0968004729b620768eae",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 05:12 KST: exact main, operations, P0-03 HEAD read; P1-01 branch lookup HTTP 422. Read PDF router, workspaceExport, integration and UAT history. CI 47515270394 backend pytest and frontend test/build steps successful; raw logs not read. Artifact workspace-render-qa 15930457928 exists, not downloaded or inspected. Prior UAT history explicitly identifies section 10 parity as next gap. Backend recalculates publication pages; no actual mismatch established. No new runtime test.",
+        "next_action": "PL inspect actual section 10 renderer/calculator and existing populated fixture tests, then commit bounded specification. Existing CI artifact can support later QA."
       }
     ],
     "roles": [
