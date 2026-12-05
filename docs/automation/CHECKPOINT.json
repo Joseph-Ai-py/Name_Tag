@@ -37,9 +37,18 @@
     },
     {
       "id": "P0-02",
-      "status": "ready",
-      "action": "Inspect provenance links and bounded gap retry",
-      "acceptance": "At most three retries; no fabricated evidence"
+      "status": "planning",
+      "action": "Specify durable candidate provenance through explicit field approval; preserve manual source compatibility and existing approval gates.",
+      "acceptance": "Market candidate provenance remains traceable to run/source/query/candidate index and digest after approval and draft round-trip; manual sources remain compatible; no automatic approval, fabricated evidence or generation changes. Gap retry remains separate, capped at three when specified.",
+      "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "scope": "First independent slice: durable provenance for explicitly approved market draft candidates; gap retry deferred until P0-01 generation contract is known.",
+      "risk": "Candidate identity is lost when draft is promoted to SRC record; imported review is not authenticated proof; avoid stale or forged linkage.",
+      "dependencies": [],
+      "source_paths": [
+        "frontend/src/utils/marketResearchState.ts",
+        "frontend/src/components/WorkspaceTools.tsx",
+        "frontend/src/store/brandStore.ts"
+      ]
     },
     {
       "id": "P1-01",
@@ -76,19 +85,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
-    "cycle": 2,
-    "active_task": "P0-01",
+    "role": "PL",
+    "cycle": 3,
+    "active_task": "P0-02",
     "handoff": {
-      "role": "PL",
-      "task": "P0-01",
-      "from": "PL",
-      "to": "PM",
+      "role": "PM",
+      "task": "P0-02",
+      "from": "PM",
+      "to": "PL",
       "input_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
-      "operations_head": "1b54de30c323ee430666441f687a1d1a65826ef5",
+      "operations_head": "748ac26b3fcdc873ebcbe2ffd6b15fe37f3e250f",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-05 10:14 KST: checkpoint and main, operations, P0-03 feature HEAD re-read. Prior PL runs at 06:49, 07:19, 08:44 and 08:51 reported no committed specification; checkpoint unchanged. No new source inspection or runtime verification this run. Backend generation contract remains unverified. Apply two-no-progress recovery, not a PL pass.",
-      "next_action": "PM select independent ready task P0-02 if independent of P0-01, otherwise P1-01. Resume P0-01 when backend caller/schema/prompt and tests can be inspected in a bounded pass. Preserve P0-03 QA hold."
+      "verification": "2026-12-05 12:29 KST: main, operations and P0-03 HEAD read; main push CI 46614234813 success, job logs not read. Actual marketDraftCandidates returns composite run/source/query/index ID but WorkspaceTools.apply stores only URL/publisher/excerpt/claim/field and new SRC ID. UAT history explicitly calls for durable provenance. Static finding only; no runtime tests. Independent of P0-01 generation and P0-03 draft reset; gap retry deferred.",
+      "next_action": "PL inspect full candidate selection handler, store schema, import/export validators and existing tests; specify minimal optional provenance contract, exact matching and stale/tampered/manual cases, rollback; no product edits."
     },
     "history": [
       {
@@ -154,6 +163,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-05 10:14 KST: checkpoint and main, operations, P0-03 feature HEAD re-read. Prior PL runs at 06:49, 07:19, 08:44 and 08:51 reported no committed specification; checkpoint unchanged. No new source inspection or runtime verification this run. Backend generation contract remains unverified. Apply two-no-progress recovery, not a PL pass.",
         "next_action": "PM select independent ready task P0-02 if independent of P0-01, otherwise P1-01. Resume P0-01 when backend caller/schema/prompt and tests can be inspected in a bounded pass. Preserve P0-03 QA hold."
+      },
+      {
+        "role": "PM",
+        "task": "P0-02",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+        "operations_head": "748ac26b3fcdc873ebcbe2ffd6b15fe37f3e250f",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-05 12:29 KST: main, operations and P0-03 HEAD read; main push CI 46614234813 success, job logs not read. Actual marketDraftCandidates returns composite run/source/query/index ID but WorkspaceTools.apply stores only URL/publisher/excerpt/claim/field and new SRC ID. UAT history explicitly calls for durable provenance. Static finding only; no runtime tests. Independent of P0-01 generation and P0-03 draft reset; gap retry deferred.",
+        "next_action": "PL inspect full candidate selection handler, store schema, import/export validators and existing tests; specify minimal optional provenance contract, exact matching and stale/tampered/manual cases, rollback; no product edits."
       }
     ],
     "roles": [
