@@ -180,3 +180,50 @@ def test_unmeasured_vpc_does_not_inherit_old_coordinates_or_replace_measured_zer
     assert data["computed_coordinates"]["P1"]["x"] == 0
     assert "P2" not in data["computed_coordinates"]
     assert "computed_coordinates" not in data["persona_vpcs"][1]
+
+def test_section10_publication_coordinates():
+    from pathlib import Path
+    from pypdf import PdfReader
+    demo = json.loads((Path(__file__).resolve().parents[2] / "work" / "nametag_25_report.json").read_text(encoding="utf-8"))
+    brand = dict(demo["brand"])
+    for key in ("vibes", "keywords"):
+        brand[key] = ", ".join(brand[key])
+    pages = demo["pages"]
+    page = pages["10"]
+    page["status"] = "insufficient_data"
+    data = page["data"]
+    values = {"P1": [0]*8, "P2": [100,80,60,40,20,40,60,80], "P3": [50]*8, "P4": [0,0,0,0,0,None,0,0]}
+    for persona, scores in values.items():
+        for key, score in zip("SFIAPGDC", scores):
+            data["value_fit_inputs"][persona][key]["score"] = score
+    stale = {"x": 99, "y": 99, "quadrant": "high_problem_high_fit"}
+    data["computed_coordinates"] = {"P2": stale, "P4": stale}
+    for vpc in data["persona_vpcs"]:
+        if vpc["persona_id"] in ("P2", "P4"):
+            vpc["computed_coordinates"] = stale
+    workspace = {"brand": brand, "pages": pages, "brandCandidates": [], "selectedBrandInfo": None,
+                 "interviews": {}, "answers": {}, "conditional": {"17": True, "21": True}, "revision": 1}
+    original = deepcopy(workspace)
+    response = asyncio.run(workspace_bundle({"workspace": workspace, "current_step": 5}))
+    with zipfile.ZipFile(io.BytesIO(response.body)) as bundle:
+        pdf, raw = bundle.read("report.pdf"), bundle.read("report.json")
+        manifest = json.loads(bundle.read("manifest.json"))
+    assert workspace == original
+    assert manifest["pdf_sha256"] == hashlib.sha256(pdf).hexdigest()
+    assert manifest["json_sha256"] == hashlib.sha256(raw).hexdigest()
+    assert manifest["page_ids"] == [f"{i:02d}" for i in range(25)]
+    published = json.loads(raw)["workspace"]["pages"]["10"]["data"]
+    expected = {"P1": (0,0,"low_problem_low_fit"), "P2": (76,43,"high_problem_low_fit"), "P3": (50,50,"high_problem_high_fit")}
+    assert set(published["computed_coordinates"]) == set(expected)
+    for vpc in published["persona_vpcs"]:
+        persona = vpc["persona_id"]
+        if persona in expected:
+            x,y,q = expected[persona]
+            assert vpc["computed_coordinates"] == published["computed_coordinates"][persona] == {"x":x,"y":y,"quadrant":q}
+        else:
+            assert "computed_coordinates" not in vpc
+    assert published["value_fit_inputs"]["P4"]["G"]["score"] is None
+    assert published["value_fit_inputs"]["P1"]["G"]["score"] == 0
+    text = "".join("".join(p.extract_text() or "" for p in PdfReader(io.BytesIO(pdf)).pages).split())
+    for label in ("P1:X=0,Y=0", "P2:X=76,Y=43", "P3:X=50,Y=50", "P4:Unmeasured"):
+        assert label in text
