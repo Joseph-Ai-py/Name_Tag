@@ -121,9 +121,24 @@
       ],
       "acceptance": "Specify one independently testable offline slice using synthetic fixtures: stable candidate IDs, distinct source counting, explicit unverified status, no automatic promotion to approved evidence or report-ready trend, no mutation of existing report contracts. Identify actual test paths, input/output schema, rollback and negative cases; do not claim real trend discovery.",
       "resume_condition": "Create feature branch from verified base and implement preserved PL specification; obtain executable regression environment or non-deploy CI. Prior attempts did not create branch or code."
+    },
+    {
+      "id": "P0-04",
+      "status": "selected",
+      "action": "Establish isolated non-deploy regression execution path for evidence integrity",
+      "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "scope": "PL specify a test-only workflow or connector-fetched local fixture route; no deployment, secrets, paid services or main changes. Prioritize P0-03 exact SHA evidence.",
+      "risk": "All implementation QA stalls without executable checkout or CI; workflow permissions and billing may prevent execution.",
+      "dependencies": [],
+      "source_paths": [
+        "frontend/package.json",
+        "docs/v1-workspace-integrity-uat.md"
+      ],
+      "acceptance": "Identify actual CI trigger and permission constraints; specify exact SHA checkout, targeted and full frontend tests/build, no deployment or secrets, and rollback. Demonstrate feasible execution route before claiming QA; if unavailable record precise user action.",
+      "resume_condition": "PL inspect workflow source and connector capabilities; commit bounded specification."
     }
   ],
-  "next": "P3-01",
+  "next": "P0-04",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -135,19 +150,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 3,
-    "active_task": "P3-01",
+    "active_task": "P0-04",
     "handoff": {
-      "role": "DEV",
-      "task": "P3-01",
-      "from": "DEV",
-      "to": "PM",
+      "role": "PM",
+      "task": "P0-04",
+      "from": "PM",
+      "to": "PL",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "e345f4f92ae529ab89ffcdf24e9f5da7e8862ac9",
+      "operations_head": "090e7948c6fa5122a462e01c09a5d2ac8ec532b9",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 22:17 KST: main and operations HEAD and checkpoint read; feature commit lookup returned HTTP 422 No commit found. Prior DEV attempts at 18:33, 19:42, 19:52 and 21:06 produced no implementation; previous update reported invalid arguments. Recovery only, not implementation success. No tests executed.",
-      "next_action": "PM reassess independent executable tasks and tooling bottlenecks; preserve P3-01 specification and all prior holds. Do not claim QA success."
+      "verification": "2026-12-06 23:35 KST: main and operations heads verified; P3 feature lookup HTTP 422; P0-03 and P1-02 exact feature heads unchanged, push and PR CI empty for both. Main push CI 47515270394 success, logs not inspected. Actual frontend package scripts test/build read. Local git ls-remote failed DNS; Node 22.16.0 and npm 10.9.2 present. No runtime tests. Existing holds preserved.",
+      "next_action": "PL inspect workflow source and connector capabilities; commit bounded specification."
     },
     "history": [
       {
@@ -380,6 +395,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 22:17 KST: main and operations HEAD and checkpoint read; feature commit lookup returned HTTP 422 No commit found. Prior DEV attempts at 18:33, 19:42, 19:52 and 21:06 produced no implementation; previous update reported invalid arguments. Recovery only, not implementation success. No tests executed.",
         "next_action": "PM reassess independent executable tasks and tooling bottlenecks; preserve P3-01 specification and all prior holds. Do not claim QA success."
+      },
+      {
+        "role": "PM",
+        "task": "P0-04",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "090e7948c6fa5122a462e01c09a5d2ac8ec532b9",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 23:35 KST: main and operations heads verified; P3 feature lookup HTTP 422; P0-03 and P1-02 exact feature heads unchanged, push and PR CI empty for both. Main push CI 47515270394 success, logs not inspected. Actual frontend package scripts test/build read. Local git ls-remote failed DNS; Node 22.16.0 and npm 10.9.2 present. No runtime tests. Existing holds preserved.",
+        "next_action": "PL inspect workflow source and connector capabilities; commit bounded specification."
       }
     ],
     "roles": [
