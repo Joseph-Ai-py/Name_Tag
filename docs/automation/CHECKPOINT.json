@@ -102,11 +102,28 @@
     },
     {
       "id": "P3-01",
-      "status": "planned",
-      "action": "Trend discovery and BRAND 2026 after evidence pipeline"
+      "status": "selected",
+      "action": "Trend discovery and BRAND 2026 after evidence pipeline",
+      "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "scope": "Offline synthetic trend-candidate grouping contract only; no report publication, live research, AI calls or integration with unapproved evidence. PL inspect existing schemas and tests before choosing a pure deterministic helper.",
+      "risk": "Crossref metadata and unapproved findings may be mistaken for verified trends; single-source duplicates may inflate support.",
+      "dependencies": [],
+      "publication_dependencies": [
+        "P0-01",
+        "P0-02",
+        "P0-03"
+      ],
+      "source_paths": [
+        "frontend/src/utils/marketResearchState.ts",
+        "backend/routers/report_v2.py",
+        "docs/v1-workspace-integrity-uat.md",
+        "README.md"
+      ],
+      "acceptance": "Specify one independently testable offline slice using synthetic fixtures: stable candidate IDs, distinct source counting, explicit unverified status, no automatic promotion to approved evidence or report-ready trend, no mutation of existing report contracts. Identify actual test paths, input/output schema, rollback and negative cases; do not claim real trend discovery.",
+      "resume_condition": "PL inspect actual evidence types and existing tests; commit bounded specification or document concrete blocker."
     }
   ],
-  "next": "P2-01",
+  "next": "P3-01",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -118,19 +135,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 3,
-    "active_task": "P2-01",
+    "active_task": "P3-01",
     "handoff": {
-      "role": "PL",
-      "task": "P2-01",
-      "from": "PL",
-      "to": "PM",
+      "role": "PM",
+      "task": "P3-01",
+      "from": "PM",
+      "to": "PL",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "c39f7f6a453c2901b4da13830b3638472f4347c6",
+      "operations_head": "8b66d36731ea642a4bd8dfefdfcc78b74e668143",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 15:17 KST: exact checkpoint, main, operations, P0-03 and P1-02 heads re-read. Two prior PL attempts at 12:53 and 14:35 reported no specification or source inventory commits; checkpoint unchanged. Recovery only, not PL acceptance. Directory discovery previously failed; no runtime verification.",
-      "next_action": "PM select independent executable task, consider bounded P3 inventory without claiming evidence pipeline readiness; resume P2 when actual experiment entrypoints and manifests can be retrieved and compared. Preserve all prior holds."
+      "verification": "2026-12-06 16:17 KST: main, operations, P0-03 and P1-02 heads read. Main push CI 47515270394 success, job logs not inspected. Actual marketResearchState.ts validates metadata_only, approved=false and report_ready=false, bounds runs and deduplicates source IDs/DOIs. Actual report_v2.py exposes report generation and research routes; README describes report workflow, not trend publication. UAT history read in part. P0/P1/P2 holds retained. Offline synthetic candidate contract independent of publication dependencies; no runtime test or real trend claim.",
+      "next_action": "PL inspect actual evidence types and existing tests; commit bounded specification or document concrete blocker."
     },
     "history": [
       {
@@ -330,6 +347,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 15:17 KST: exact checkpoint, main, operations, P0-03 and P1-02 heads re-read. Two prior PL attempts at 12:53 and 14:35 reported no specification or source inventory commits; checkpoint unchanged. Recovery only, not PL acceptance. Directory discovery previously failed; no runtime verification.",
         "next_action": "PM select independent executable task, consider bounded P3 inventory without claiming evidence pipeline readiness; resume P2 when actual experiment entrypoints and manifests can be retrieved and compared. Preserve all prior holds."
+      },
+      {
+        "role": "PM",
+        "task": "P3-01",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "8b66d36731ea642a4bd8dfefdfcc78b74e668143",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 16:17 KST: main, operations, P0-03 and P1-02 heads read. Main push CI 47515270394 success, job logs not inspected. Actual marketResearchState.ts validates metadata_only, approved=false and report_ready=false, bounds runs and deduplicates source IDs/DOIs. Actual report_v2.py exposes report generation and research routes; README describes report workflow, not trend publication. UAT history read in part. P0/P1/P2 holds retained. Offline synthetic candidate contract independent of publication dependencies; no runtime test or real trend claim.",
+        "next_action": "PL inspect actual evidence types and existing tests; commit bounded specification or document concrete blocker."
       }
     ],
     "roles": [
