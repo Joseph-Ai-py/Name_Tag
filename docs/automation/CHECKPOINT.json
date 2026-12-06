@@ -86,8 +86,19 @@
     },
     {
       "id": "P2-01",
-      "status": "ready",
-      "action": "Inventory V2 and Streamlit feature parity"
+      "status": "planning",
+      "action": "Inventory V2 and Streamlit feature parity",
+      "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "scope": "Read-only parity inventory of root report workflow versus consolidated experiments/streamlit and experiments/streamlit/v2; separate external Name_Tag_V2 persistent workspace as a distinct dependency. First deliverable is a version-pinned inventory, not migration.",
+      "acceptance": "Identify actual entrypoints, dependencies, input/output contracts, report sections, research/approval, persistence and export paths; map each to root counterpart with exact source paths and status (present/partial/missing/unverified); select one independently testable integration slice; preserve legacy sources and unresolved gitlink; no runtime parity claims without tests.",
+      "risk": "Historical experiments are source-consolidated, not runtime-certified; duplicate AI calls, schema divergence and unresolved gitlink may make direct port unsafe.",
+      "dependencies": [],
+      "source_paths": [
+        "experiments/README.md",
+        "README.md",
+        "docs/v1-workspace-integrity-uat.md"
+      ],
+      "resume_condition": "PL inspect actual experiment entrypoints, dependency manifests and root counterparts; pin external V2 HEAD if accessible, otherwise explicitly mark unavailable; commit inventory and bounded implementation specification."
     },
     {
       "id": "P3-01",
@@ -95,7 +106,7 @@
       "action": "Trend discovery and BRAND 2026 after evidence pipeline"
     }
   ],
-  "next": "P1-02",
+  "next": "P2-01",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -107,19 +118,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 3,
-    "active_task": null,
+    "active_task": "P2-01",
     "handoff": {
-      "role": "DEV",
-      "task": "P1-02",
-      "from": "DEV",
-      "to": "PM",
-      "input_sha": "e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
-      "main_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "role": "PM",
+      "task": "P2-01",
+      "from": "PM",
+      "to": "PL",
+      "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "operations_head": "a004591f7c4c45d23d42fa6494dfaf751c5dfe5c",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 11:25 KST: exact main, operations and feature heads re-read. Two preceding DEV attempts at 09:16 and 10:14 reported no code commits or tests; feature and checkpoint unchanged. Recovery per two-no-progress rule, not implementation success. Prior DNS exit 128 and zero CI runs remain last recorded runtime blockers, not retested this run.",
-      "next_action": "PM select independent executable task, preferably P2-01 inventory if P0/P1 remain blocked; preserve P1-02 branch and QA rejection. Resume when full UI fixture, section-scoped PDF/SVG tests and non-deploy CI or checkout available."
+      "verification": "2026-12-06 12:06 KST: checkpoint, main, operations, P0-03 and P1-02 feature heads read. Main CI 47515270394 success (run conclusion only). Actual main experiments/README.md states 24 original Streamlit and 8 conversational blobs match, unresolved gitlink excluded, external Name_Tag_V2 separate, runtime not verified. Root README confirms active FastAPI/React report flow. UAT history confirms approved evidence generation and provenance pending. P0/P1 holds preserved; no runtime retest. P2 inventory independent of blocked runtime and generation changes.",
+      "next_action": "PL inspect actual experiment entrypoints, dependency manifests and root counterparts; pin external V2 HEAD if accessible, otherwise explicitly mark unavailable; commit inventory and bounded implementation specification."
     },
     "history": [
       {
@@ -297,6 +308,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 11:25 KST: exact main, operations and feature heads re-read. Two preceding DEV attempts at 09:16 and 10:14 reported no code commits or tests; feature and checkpoint unchanged. Recovery per two-no-progress rule, not implementation success. Prior DNS exit 128 and zero CI runs remain last recorded runtime blockers, not retested this run.",
         "next_action": "PM select independent executable task, preferably P2-01 inventory if P0/P1 remain blocked; preserve P1-02 branch and QA rejection. Resume when full UI fixture, section-scoped PDF/SVG tests and non-deploy CI or checkout available."
+      },
+      {
+        "role": "PM",
+        "task": "P2-01",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "a004591f7c4c45d23d42fa6494dfaf751c5dfe5c",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 12:06 KST: checkpoint, main, operations, P0-03 and P1-02 feature heads read. Main CI 47515270394 success (run conclusion only). Actual main experiments/README.md states 24 original Streamlit and 8 conversational blobs match, unresolved gitlink excluded, external Name_Tag_V2 separate, runtime not verified. Root README confirms active FastAPI/React report flow. UAT history confirms approved evidence generation and provenance pending. P0/P1 holds preserved; no runtime retest. P2 inventory independent of blocked runtime and generation changes.",
+        "next_action": "PL inspect actual experiment entrypoints, dependency manifests and root counterparts; pin external V2 HEAD if accessible, otherwise explicitly mark unavailable; commit inventory and bounded implementation specification."
       }
     ],
     "roles": [
