@@ -86,7 +86,7 @@
     },
     {
       "id": "P2-01",
-      "status": "planning",
+      "status": "planning_blocked",
       "action": "Inventory V2 and Streamlit feature parity",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "scope": "Read-only parity inventory of root report workflow versus consolidated experiments/streamlit and experiments/streamlit/v2; separate external Name_Tag_V2 persistent workspace as a distinct dependency. First deliverable is a version-pinned inventory, not migration.",
@@ -98,7 +98,7 @@
         "README.md",
         "docs/v1-workspace-integrity-uat.md"
       ],
-      "resume_condition": "PL inspect actual experiment entrypoints, dependency manifests and root counterparts; pin external V2 HEAD if accessible, otherwise explicitly mark unavailable; commit inventory and bounded implementation specification."
+      "resume_condition": "PM select independent executable task, consider bounded P3 inventory without claiming evidence pipeline readiness; resume P2 when actual experiment entrypoints and manifests can be retrieved and compared. Preserve all prior holds."
     },
     {
       "id": "P3-01",
@@ -118,19 +118,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "PM",
     "cycle": 3,
     "active_task": "P2-01",
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P2-01",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "PM",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "a004591f7c4c45d23d42fa6494dfaf751c5dfe5c",
+      "operations_head": "c39f7f6a453c2901b4da13830b3638472f4347c6",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 12:06 KST: checkpoint, main, operations, P0-03 and P1-02 feature heads read. Main CI 47515270394 success (run conclusion only). Actual main experiments/README.md states 24 original Streamlit and 8 conversational blobs match, unresolved gitlink excluded, external Name_Tag_V2 separate, runtime not verified. Root README confirms active FastAPI/React report flow. UAT history confirms approved evidence generation and provenance pending. P0/P1 holds preserved; no runtime retest. P2 inventory independent of blocked runtime and generation changes.",
-      "next_action": "PL inspect actual experiment entrypoints, dependency manifests and root counterparts; pin external V2 HEAD if accessible, otherwise explicitly mark unavailable; commit inventory and bounded implementation specification."
+      "verification": "2026-12-06 15:17 KST: exact checkpoint, main, operations, P0-03 and P1-02 heads re-read. Two prior PL attempts at 12:53 and 14:35 reported no specification or source inventory commits; checkpoint unchanged. Recovery only, not PL acceptance. Directory discovery previously failed; no runtime verification.",
+      "next_action": "PM select independent executable task, consider bounded P3 inventory without claiming evidence pipeline readiness; resume P2 when actual experiment entrypoints and manifests can be retrieved and compared. Preserve all prior holds."
     },
     "history": [
       {
@@ -319,6 +319,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 12:06 KST: checkpoint, main, operations, P0-03 and P1-02 feature heads read. Main CI 47515270394 success (run conclusion only). Actual main experiments/README.md states 24 original Streamlit and 8 conversational blobs match, unresolved gitlink excluded, external Name_Tag_V2 separate, runtime not verified. Root README confirms active FastAPI/React report flow. UAT history confirms approved evidence generation and provenance pending. P0/P1 holds preserved; no runtime retest. P2 inventory independent of blocked runtime and generation changes.",
         "next_action": "PL inspect actual experiment entrypoints, dependency manifests and root counterparts; pin external V2 HEAD if accessible, otherwise explicitly mark unavailable; commit inventory and bounded implementation specification."
+      },
+      {
+        "role": "PL",
+        "task": "P2-01",
+        "from": "PL",
+        "to": "PM",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "c39f7f6a453c2901b4da13830b3638472f4347c6",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 15:17 KST: exact checkpoint, main, operations, P0-03 and P1-02 heads re-read. Two prior PL attempts at 12:53 and 14:35 reported no specification or source inventory commits; checkpoint unchanged. Recovery only, not PL acceptance. Directory discovery previously failed; no runtime verification.",
+        "next_action": "PM select independent executable task, consider bounded P3 inventory without claiming evidence pipeline readiness; resume P2 when actual experiment entrypoints and manifests can be retrieved and compared. Preserve all prior holds."
       }
     ],
     "roles": [
