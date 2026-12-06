@@ -102,7 +102,7 @@
     },
     {
       "id": "P3-01",
-      "status": "selected",
+      "status": "specified",
       "action": "Trend discovery and BRAND 2026 after evidence pipeline",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "scope": "Offline synthetic trend-candidate grouping contract only; no report publication, live research, AI calls or integration with unapproved evidence. PL inspect existing schemas and tests before choosing a pure deterministic helper.",
@@ -135,19 +135,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "DEV",
     "cycle": 3,
     "active_task": "P3-01",
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P3-01",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "DEV",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "8b66d36731ea642a4bd8dfefdfcc78b74e668143",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 16:17 KST: main, operations, P0-03 and P1-02 heads read. Main push CI 47515270394 success, job logs not inspected. Actual marketResearchState.ts validates metadata_only, approved=false and report_ready=false, bounds runs and deduplicates source IDs/DOIs. Actual report_v2.py exposes report generation and research routes; README describes report workflow, not trend publication. UAT history read in part. P0/P1/P2 holds retained. Offline synthetic candidate contract independent of publication dependencies; no runtime test or real trend claim.",
-      "next_action": "PL inspect actual evidence types and existing tests; commit bounded specification or document concrete blocker."
+      "artifact_sha": "88c2877f2be2f59ed5a5f2bae28087e3387a17db",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/88c2877f2be2f59ed5a5f2bae28087e3387a17db/docs/automation/P3-01-offline-trend-candidates.md",
+      "verification": "2026-12-06 17:36 KST: main, operations, P0-03 and P1-02 HEAD read; actual marketResearchState, colocated tests, brandStore, API types and package scripts inspected. Guessed __tests__ path 404 resolved to colocated test. Specification committed; no product code or runtime tests. Exact grouping is intentionally not semantic trend discovery.",
+      "next_action": "DEV create separate feature/p3-01-offline-trend-candidates branch from base, implement two specified files and run targeted/full tests/build where available."
     },
     "history": [
       {
@@ -358,6 +358,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 16:17 KST: main, operations, P0-03 and P1-02 heads read. Main push CI 47515270394 success, job logs not inspected. Actual marketResearchState.ts validates metadata_only, approved=false and report_ready=false, bounds runs and deduplicates source IDs/DOIs. Actual report_v2.py exposes report generation and research routes; README describes report workflow, not trend publication. UAT history read in part. P0/P1/P2 holds retained. Offline synthetic candidate contract independent of publication dependencies; no runtime test or real trend claim.",
         "next_action": "PL inspect actual evidence types and existing tests; commit bounded specification or document concrete blocker."
+      },
+      {
+        "role": "PL",
+        "task": "P3-01",
+        "from": "PL",
+        "to": "DEV",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "artifact_sha": "88c2877f2be2f59ed5a5f2bae28087e3387a17db",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/88c2877f2be2f59ed5a5f2bae28087e3387a17db/docs/automation/P3-01-offline-trend-candidates.md",
+        "verification": "2026-12-06 17:36 KST: main, operations, P0-03 and P1-02 HEAD read; actual marketResearchState, colocated tests, brandStore, API types and package scripts inspected. Guessed __tests__ path 404 resolved to colocated test. Specification committed; no product code or runtime tests. Exact grouping is intentionally not semantic trend discovery.",
+        "next_action": "DEV create separate feature/p3-01-offline-trend-candidates branch from base, implement two specified files and run targeted/full tests/build where available."
       }
     ],
     "roles": [
