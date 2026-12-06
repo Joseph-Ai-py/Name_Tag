@@ -102,7 +102,7 @@
     },
     {
       "id": "P3-01",
-      "status": "specified",
+      "status": "implementation_blocked",
       "action": "Trend discovery and BRAND 2026 after evidence pipeline",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "scope": "Offline synthetic trend-candidate grouping contract only; no report publication, live research, AI calls or integration with unapproved evidence. PL inspect existing schemas and tests before choosing a pure deterministic helper.",
@@ -120,7 +120,7 @@
         "README.md"
       ],
       "acceptance": "Specify one independently testable offline slice using synthetic fixtures: stable candidate IDs, distinct source counting, explicit unverified status, no automatic promotion to approved evidence or report-ready trend, no mutation of existing report contracts. Identify actual test paths, input/output schema, rollback and negative cases; do not claim real trend discovery.",
-      "resume_condition": "PL inspect actual evidence types and existing tests; commit bounded specification or document concrete blocker."
+      "resume_condition": "Create feature branch from verified base and implement preserved PL specification; obtain executable regression environment or non-deploy CI. Prior attempts did not create branch or code."
     }
   ],
   "next": "P3-01",
@@ -135,19 +135,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "DEV",
+    "role": "PM",
     "cycle": 3,
     "active_task": "P3-01",
     "handoff": {
-      "role": "PL",
+      "role": "DEV",
       "task": "P3-01",
-      "from": "PL",
-      "to": "DEV",
+      "from": "DEV",
+      "to": "PM",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "artifact_sha": "88c2877f2be2f59ed5a5f2bae28087e3387a17db",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/88c2877f2be2f59ed5a5f2bae28087e3387a17db/docs/automation/P3-01-offline-trend-candidates.md",
-      "verification": "2026-12-06 17:36 KST: main, operations, P0-03 and P1-02 HEAD read; actual marketResearchState, colocated tests, brandStore, API types and package scripts inspected. Guessed __tests__ path 404 resolved to colocated test. Specification committed; no product code or runtime tests. Exact grouping is intentionally not semantic trend discovery.",
-      "next_action": "DEV create separate feature/p3-01-offline-trend-candidates branch from base, implement two specified files and run targeted/full tests/build where available."
+      "operations_head": "e345f4f92ae529ab89ffcdf24e9f5da7e8862ac9",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+      "verification": "2026-12-06 22:17 KST: main and operations HEAD and checkpoint read; feature commit lookup returned HTTP 422 No commit found. Prior DEV attempts at 18:33, 19:42, 19:52 and 21:06 produced no implementation; previous update reported invalid arguments. Recovery only, not implementation success. No tests executed.",
+      "next_action": "PM reassess independent executable tasks and tooling bottlenecks; preserve P3-01 specification and all prior holds. Do not claim QA success."
     },
     "history": [
       {
@@ -369,6 +369,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/88c2877f2be2f59ed5a5f2bae28087e3387a17db/docs/automation/P3-01-offline-trend-candidates.md",
         "verification": "2026-12-06 17:36 KST: main, operations, P0-03 and P1-02 HEAD read; actual marketResearchState, colocated tests, brandStore, API types and package scripts inspected. Guessed __tests__ path 404 resolved to colocated test. Specification committed; no product code or runtime tests. Exact grouping is intentionally not semantic trend discovery.",
         "next_action": "DEV create separate feature/p3-01-offline-trend-candidates branch from base, implement two specified files and run targeted/full tests/build where available."
+      },
+      {
+        "role": "DEV",
+        "task": "P3-01",
+        "from": "DEV",
+        "to": "PM",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "e345f4f92ae529ab89ffcdf24e9f5da7e8862ac9",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 22:17 KST: main and operations HEAD and checkpoint read; feature commit lookup returned HTTP 422 No commit found. Prior DEV attempts at 18:33, 19:42, 19:52 and 21:06 produced no implementation; previous update reported invalid arguments. Recovery only, not implementation success. No tests executed.",
+        "next_action": "PM reassess independent executable tasks and tooling bottlenecks; preserve P3-01 specification and all prior holds. Do not claim QA success."
       }
     ],
     "roles": [
