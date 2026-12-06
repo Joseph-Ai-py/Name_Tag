@@ -124,7 +124,7 @@
     },
     {
       "id": "P0-04",
-      "status": "selected",
+      "status": "planning_blocked",
       "action": "Establish isolated non-deploy regression execution path for evidence integrity",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "scope": "PL specify a test-only workflow or connector-fetched local fixture route; no deployment, secrets, paid services or main changes. Prioritize P0-03 exact SHA evidence.",
@@ -135,7 +135,7 @@
         "docs/v1-workspace-integrity-uat.md"
       ],
       "acceptance": "Identify actual CI trigger and permission constraints; specify exact SHA checkout, targeted and full frontend tests/build, no deployment or secrets, and rollback. Demonstrate feasible execution route before claiming QA; if unavailable record precise user action.",
-      "resume_condition": "PL inspect workflow source and connector capabilities; commit bounded specification."
+      "resume_condition": "Discover actual workflow paths using repository tree or list workflows; verify non-deploy execution and billing constraints, or obtain accessible local checkout. Prior PL attempts did not commit specification."
     }
   ],
   "next": "P0-04",
@@ -150,19 +150,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "PM",
     "cycle": 3,
     "active_task": "P0-04",
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P0-04",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "PM",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "090e7948c6fa5122a462e01c09a5d2ac8ec532b9",
+      "operations_head": "2dbaa089e9807f0badbc93fb14e7e3dcb54ed198",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 23:35 KST: main and operations heads verified; P3 feature lookup HTTP 422; P0-03 and P1-02 exact feature heads unchanged, push and PR CI empty for both. Main push CI 47515270394 success, logs not inspected. Actual frontend package scripts test/build read. Local git ls-remote failed DNS; Node 22.16.0 and npm 10.9.2 present. No runtime tests. Existing holds preserved.",
-      "next_action": "PL inspect workflow source and connector capabilities; commit bounded specification."
+      "verification": "2026-12-07 04:13 KST: checkpoint, main and operations HEAD re-read; feature heads: [{\"ref\":\"feature/p0-03-evidence-scope\",\"sha\":\"4df755e4b20b79f52b2a69357c35c14d5f9d78bd\"},{\"ref\":\"feature/p1-02-value-fit-parity\",\"sha\":\"e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78\"}]. Prior PL attempts at 00:21, 01:04, 02:40, 03:39 produced no specification commit; prior guessed ci.yml/ci.yaml returned 404. Recovery only, not PL acceptance; no runtime tests this run.",
+      "next_action": "PM select an independent executable read-only task or resolve repository tree discovery and non-deploy execution constraints; preserve all prior holds. Do not repeat blind workflow filename guesses."
     },
     "history": [
       {
@@ -406,6 +406,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 23:35 KST: main and operations heads verified; P3 feature lookup HTTP 422; P0-03 and P1-02 exact feature heads unchanged, push and PR CI empty for both. Main push CI 47515270394 success, logs not inspected. Actual frontend package scripts test/build read. Local git ls-remote failed DNS; Node 22.16.0 and npm 10.9.2 present. No runtime tests. Existing holds preserved.",
         "next_action": "PL inspect workflow source and connector capabilities; commit bounded specification."
+      },
+      {
+        "role": "PL",
+        "task": "P0-04",
+        "from": "PL",
+        "to": "PM",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "2dbaa089e9807f0badbc93fb14e7e3dcb54ed198",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-07 04:13 KST: checkpoint, main and operations HEAD re-read; feature heads: [{\"ref\":\"feature/p0-03-evidence-scope\",\"sha\":\"4df755e4b20b79f52b2a69357c35c14d5f9d78bd\"},{\"ref\":\"feature/p1-02-value-fit-parity\",\"sha\":\"e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78\"}]. Prior PL attempts at 00:21, 01:04, 02:40, 03:39 produced no specification commit; prior guessed ci.yml/ci.yaml returned 404. Recovery only, not PL acceptance; no runtime tests this run.",
+        "next_action": "PM select an independent executable read-only task or resolve repository tree discovery and non-deploy execution constraints; preserve all prior holds. Do not repeat blind workflow filename guesses."
       }
     ],
     "roles": [
