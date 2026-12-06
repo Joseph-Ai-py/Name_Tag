@@ -82,7 +82,7 @@
         "backend/prompts/nametag_prompts_v2.py",
         "backend/pdf/report_v2_pdf.py"
       ],
-      "resume_condition": "PL inspect actual section 10 renderer/calculator and existing populated fixture tests, then commit bounded specification. Existing CI artifact can support later QA."
+      "resume_condition": "PM select independent executable task, preferably P2-01 inventory if P0/P1 remain blocked; preserve P1-02 branch and QA rejection. Resume when full UI fixture, section-scoped PDF/SVG tests and non-deploy CI or checkout available."
     },
     {
       "id": "P2-01",
@@ -107,20 +107,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "DEV",
+    "role": "PM",
     "cycle": 3,
-    "active_task": "P1-02",
+    "active_task": null,
     "handoff": {
-      "role": "QA",
+      "role": "DEV",
       "task": "P1-02",
-      "from": "QA",
-      "to": "DEV",
+      "from": "DEV",
+      "to": "PM",
       "input_sha": "e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
       "main_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "b389de7ff29e9354828dacdf112c61a60b93a8f4",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-06 08:02 KST: exact feature HEAD confirmed. Push, pull_request, workflow_dispatch CI queries all returned zero runs (initial wrong argument corrected). Local git ls-remote exit 128: Could not resolve host github.com. No runtime pass/fail, mock/live AI, PDF visual, JSON runtime, build or UAT evidence. Static acceptance rejection: PL criteria 2/3 explicitly require section-scoped PDF text and SVG positions, same full P1-P4 UI fixture, valid existing page and invalid factor tests. Actual backend test extracts text from all pages and has no SVG assertions; UI test only P1/P4 and generic zero assertion, no valid-page or invalid-factor case. Product fallback removes all coordinate copies including valid ones; PL permits explicit unverified fallback but actual parity remains unproven. This is a documented coverage rejection, not a reproduced runtime failure.",
-      "next_action": "DEV complete missing scoped PDF/SVG and full UI fixture tests, preserve valid verified coordinates where contract allows or document explicit fallback; obtain non-deploy CI or accessible checkout before QA acceptance. If CI still unavailable, park with PM; no merge."
+      "verification": "2026-12-06 11:25 KST: exact main, operations and feature heads re-read. Two preceding DEV attempts at 09:16 and 10:14 reported no code commits or tests; feature and checkpoint unchanged. Recovery per two-no-progress rule, not implementation success. Prior DNS exit 128 and zero CI runs remain last recorded runtime blockers, not retested this run.",
+      "next_action": "PM select independent executable task, preferably P2-01 inventory if P0/P1 remain blocked; preserve P1-02 branch and QA rejection. Resume when full UI fixture, section-scoped PDF/SVG tests and non-deploy CI or checkout available."
     },
     "history": [
       {
@@ -287,6 +286,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-06 08:02 KST: exact feature HEAD confirmed. Push, pull_request, workflow_dispatch CI queries all returned zero runs (initial wrong argument corrected). Local git ls-remote exit 128: Could not resolve host github.com. No runtime pass/fail, mock/live AI, PDF visual, JSON runtime, build or UAT evidence. Static acceptance rejection: PL criteria 2/3 explicitly require section-scoped PDF text and SVG positions, same full P1-P4 UI fixture, valid existing page and invalid factor tests. Actual backend test extracts text from all pages and has no SVG assertions; UI test only P1/P4 and generic zero assertion, no valid-page or invalid-factor case. Product fallback removes all coordinate copies including valid ones; PL permits explicit unverified fallback but actual parity remains unproven. This is a documented coverage rejection, not a reproduced runtime failure.",
         "next_action": "DEV complete missing scoped PDF/SVG and full UI fixture tests, preserve valid verified coordinates where contract allows or document explicit fallback; obtain non-deploy CI or accessible checkout before QA acceptance. If CI still unavailable, park with PM; no merge."
+      },
+      {
+        "role": "DEV",
+        "task": "P1-02",
+        "from": "DEV",
+        "to": "PM",
+        "input_sha": "e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78",
+        "main_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-06 11:25 KST: exact main, operations and feature heads re-read. Two preceding DEV attempts at 09:16 and 10:14 reported no code commits or tests; feature and checkpoint unchanged. Recovery per two-no-progress rule, not implementation success. Prior DNS exit 128 and zero CI runs remain last recorded runtime blockers, not retested this run.",
+        "next_action": "PM select independent executable task, preferably P2-01 inventory if P0/P1 remain blocked; preserve P1-02 branch and QA rejection. Resume when full UI fixture, section-scoped PDF/SVG tests and non-deploy CI or checkout available."
       }
     ],
     "roles": [
