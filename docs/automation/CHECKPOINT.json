@@ -21,8 +21,8 @@
     },
     {
       "id": "P0-01",
-      "status": "planned",
-      "action": "Implement bounded page-specific approved evidence contract on separate feature branch; test with mocked provider",
+      "status": "implementing",
+      "action": "Integrate validator into page request and prompt/output guard; implement frontend selector and sanitized logging; run tests if available.",
       "acceptance": "PL specifies exact current-page/field/claim/source-ID matching, exclusion of stale, unapproved, cross-page and malformed records, data minimization and prompt/logging risks; mock regression plan for positive/negative cases; preserve existing request contract unless a verified gap requires change. No raw market draft data or automatic approval. No QA pass without actual tests.",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "risk": "Approved research register is omitted by Studio page request; generic backend context serialization would expose arbitrary supplied keys to model and client apiPost logs full body. Source IDs alone do not establish evidence validity. Avoid widening data disclosure or propagating stale citations; runtime impact unverified.",
@@ -42,7 +42,9 @@
       ],
       "resume_condition": "Prior source-discovery blocker resolved: caller, backend request, harness, prompt builder and existing test entrypoints located at current main. PL read exact relevant tests and field path resolver, then commit bounded specification; runtime remains blocked unless an authorized test route is available.",
       "spec": "docs/automation/specs/P0-01-approved-evidence-generation.md",
-      "spec_sha": "276912c396badb08a4980e40aa623113d9fc78b9"
+      "spec_sha": "276912c396badb08a4980e40aa623113d9fc78b9",
+      "branch": "feature/p0-01-approved-evidence-generation",
+      "implementation_sha": "608156a4ae23cf235f72537ed546fa0ee87b3013"
     },
     {
       "id": "P0-02",
@@ -165,22 +167,24 @@
     "cycle": 3,
     "active_task": "P0-01",
     "handoff": {
-      "role": "PL",
+      "role": "DEV",
       "task": "P0-01",
-      "from": "PL",
+      "from": "DEV",
       "to": "DEV",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/276912c396badb08a4980e40aa623113d9fc78b9/docs/automation/specs/P0-01-approved-evidence-generation.md",
-      "spec_sha": "276912c396badb08a4980e40aa623113d9fc78b9",
-      "skills_used": [
-        "notion-spec-to-implementation"
+      "output_sha": "608156a4ae23cf235f72537ed546fa0ee87b3013",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/commit/608156a4ae23cf235f72537ed546fa0ee87b3013",
+      "files": [
+        "backend/approved_evidence.py",
+        "backend/tests/test_approved_evidence.py"
       ],
+      "skills_used": [],
       "skills_unavailable": [
         "ponytail",
-        "egm-in-chat"
+        "unslop"
       ],
-      "verification": "Static source and existing test inspection; spec read back blob 6cda989d7259424a091226f4ea774676031f54fc; export validation located in pdf.py after ReportExport.tsx 404. No product code, tests, CI dispatch or independent EGM. UAT pending.",
-      "next_action": "Implement bounded page-specific approved evidence contract on separate feature branch; test with mocked provider"
+      "verification": "Two commits created; branch HEAD verified. Tests authored but not executed; API/prompt/frontend integration incomplete. No QA transition.",
+      "next_action": "Integrate validator into page request and prompt/output guard; implement frontend selector and sanitized logging; run tests if available."
     },
     "history": [
       {
@@ -504,6 +508,26 @@
         ],
         "verification": "Static source and existing test inspection; spec read back blob 6cda989d7259424a091226f4ea774676031f54fc; export validation located in pdf.py after ReportExport.tsx 404. No product code, tests, CI dispatch or independent EGM. UAT pending.",
         "next_action": "Implement bounded page-specific approved evidence contract on separate feature branch; test with mocked provider"
+      },
+      {
+        "role": "DEV",
+        "task": "P0-01",
+        "from": "DEV",
+        "to": "DEV",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "output_sha": "608156a4ae23cf235f72537ed546fa0ee87b3013",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/commit/608156a4ae23cf235f72537ed546fa0ee87b3013",
+        "files": [
+          "backend/approved_evidence.py",
+          "backend/tests/test_approved_evidence.py"
+        ],
+        "skills_used": [],
+        "skills_unavailable": [
+          "ponytail",
+          "unslop"
+        ],
+        "verification": "Two commits created; branch HEAD verified. Tests authored but not executed; API/prompt/frontend integration incomplete. No QA transition.",
+        "next_action": "Integrate validator into page request and prompt/output guard; implement frontend selector and sanitized logging; run tests if available."
       }
     ],
     "roles": [
