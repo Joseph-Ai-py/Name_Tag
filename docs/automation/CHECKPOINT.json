@@ -21,8 +21,8 @@
     },
     {
       "id": "P0-01",
-      "status": "planning",
-      "action": "Inspect approved evidence generation context and add field-scoped regression; implement missing bridge only after source inspection",
+      "status": "planned",
+      "action": "Implement bounded page-specific approved evidence contract on separate feature branch; test with mocked provider",
       "acceptance": "PL specifies exact current-page/field/claim/source-ID matching, exclusion of stale, unapproved, cross-page and malformed records, data minimization and prompt/logging risks; mock regression plan for positive/negative cases; preserve existing request contract unless a verified gap requires change. No raw market draft data or automatic approval. No QA pass without actual tests.",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "risk": "Approved research register is omitted by Studio page request; generic backend context serialization would expose arbitrary supplied keys to model and client apiPost logs full body. Source IDs alone do not establish evidence validity. Avoid widening data disclosure or propagating stale citations; runtime impact unverified.",
@@ -40,7 +40,9 @@
         "backend/tests/test_report_v2_integration.py",
         "docs/v1-workspace-integrity-uat.md"
       ],
-      "resume_condition": "Prior source-discovery blocker resolved: caller, backend request, harness, prompt builder and existing test entrypoints located at current main. PL read exact relevant tests and field path resolver, then commit bounded specification; runtime remains blocked unless an authorized test route is available."
+      "resume_condition": "Prior source-discovery blocker resolved: caller, backend request, harness, prompt builder and existing test entrypoints located at current main. PL read exact relevant tests and field path resolver, then commit bounded specification; runtime remains blocked unless an authorized test route is available.",
+      "spec": "docs/automation/specs/P0-01-approved-evidence-generation.md",
+      "spec_sha": "276912c396badb08a4980e40aa623113d9fc78b9"
     },
     {
       "id": "P0-02",
@@ -159,37 +161,26 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "DEV",
     "cycle": 3,
     "active_task": "P0-01",
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P0-01",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "DEV",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "eb98f484a7da17a2c8c4950bfca5ec779e703068",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "source_links": [
-        "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/frontend/src/pages/ReportV2Studio.tsx#L82-L87",
-        "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/frontend/src/components/WorkspaceTools.tsx#L47-L65",
-        "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/backend/routers/report_v2.py#L95-L105",
-        "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/backend/prompts/nametag_prompts_v2.py#L440-L458",
-        "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/backend/tests/test_report_v2_integration.py",
-        "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/docs/v1-workspace-integrity-uat.md"
-      ],
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/276912c396badb08a4980e40aa623113d9fc78b9/docs/automation/specs/P0-01-approved-evidence-generation.md",
+      "spec_sha": "276912c396badb08a4980e40aa623113d9fc78b9",
       "skills_used": [
-        "notion-spec-to-implementation (read and applied bounded task selection, traceability, verification; no Notion mutation)"
+        "notion-spec-to-implementation"
       ],
       "skills_unavailable": [
         "ponytail",
-        "ponytail-audit",
-        "ponytail-debt",
-        "unslop",
         "egm-in-chat"
       ],
-      "verification": "2026-12-08 KST: main, operations, P0-03 and P1-02 heads actually read. Main push CI 47515270394 success, job logs not read. P0-03 4df755e4 and P1-02 e3560cd8 unchanged. Actual Studio context has brand/pages/interview_answers only; WorkspaceTools persists approved research and page source_ids; backend router passes context to harness; prompt builder serializes direct_context except pages/canonical_state and filters interviews only. Client apiPost logs body. Existing backend integration tests and frontend SectionA test located. This is a new static source finding resolving the earlier P0-01 source-discovery hold, not runtime proof. P0-04 remains blocked; no CI dispatch, code edits, model calls, PDF or UAT.",
-      "next_action": "PL read SectionA.test.tsx, reportFields resolver, existing export approval validation and relevant backend tests; commit a narrow P0-01 specification for approved current-page field evidence selection and prompt/request/logging boundaries, with rollback and mocked negative cases. Do not implement product code or reselect P0-04 without changed conditions."
+      "verification": "Static source and existing test inspection; spec read back blob 6cda989d7259424a091226f4ea774676031f54fc; export validation located in pdf.py after ReportExport.tsx 404. No product code, tests, CI dispatch or independent EGM. UAT pending.",
+      "next_action": "Implement bounded page-specific approved evidence contract on separate feature branch; test with mocked provider"
     },
     "history": [
       {
@@ -495,6 +486,24 @@
         ],
         "verification": "2026-12-08 KST: main, operations, P0-03 and P1-02 heads actually read. Main push CI 47515270394 success, job logs not read. P0-03 4df755e4 and P1-02 e3560cd8 unchanged. Actual Studio context has brand/pages/interview_answers only; WorkspaceTools persists approved research and page source_ids; backend router passes context to harness; prompt builder serializes direct_context except pages/canonical_state and filters interviews only. Client apiPost logs body. Existing backend integration tests and frontend SectionA test located. This is a new static source finding resolving the earlier P0-01 source-discovery hold, not runtime proof. P0-04 remains blocked; no CI dispatch, code edits, model calls, PDF or UAT.",
         "next_action": "PL read SectionA.test.tsx, reportFields resolver, existing export approval validation and relevant backend tests; commit a narrow P0-01 specification for approved current-page field evidence selection and prompt/request/logging boundaries, with rollback and mocked negative cases. Do not implement product code or reselect P0-04 without changed conditions."
+      },
+      {
+        "role": "PL",
+        "task": "P0-01",
+        "from": "PL",
+        "to": "DEV",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/276912c396badb08a4980e40aa623113d9fc78b9/docs/automation/specs/P0-01-approved-evidence-generation.md",
+        "spec_sha": "276912c396badb08a4980e40aa623113d9fc78b9",
+        "skills_used": [
+          "notion-spec-to-implementation"
+        ],
+        "skills_unavailable": [
+          "ponytail",
+          "egm-in-chat"
+        ],
+        "verification": "Static source and existing test inspection; spec read back blob 6cda989d7259424a091226f4ea774676031f54fc; export validation located in pdf.py after ReportExport.tsx 404. No product code, tests, CI dispatch or independent EGM. UAT pending.",
+        "next_action": "Implement bounded page-specific approved evidence contract on separate feature branch; test with mocked provider"
       }
     ],
     "roles": [
