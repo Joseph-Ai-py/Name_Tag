@@ -3,7 +3,7 @@ import json
 from urllib.parse import urlsplit
 
 FIELDS = ("id", "url", "publisher", "excerpt", "claim", "pageId", "field")
-PROTECTED = {"__proto__", "constructor", "prototype", "source_ids"}
+PROTECTED = {"__proto__", "constructor", "prototype", "brand_name", "report_version", "report_date", "id"}
 
 
 def validate_approved_evidence(page_id, pages, records):
@@ -14,6 +14,8 @@ def validate_approved_evidence(page_id, pages, records):
         reject()
     if not records:
         return []
+    if not isinstance(pages, dict):
+        reject()
     page = pages.get(page_id, {})
     if not isinstance(page, dict):
         reject()
@@ -41,7 +43,7 @@ def validate_approved_evidence(page_id, pages, records):
         value = page.get("data", {})
         labels = []
         for key in path:
-            if isinstance(value, dict) and isinstance(key, str) and key not in PROTECTED and key in value:
+            if isinstance(value, dict) and isinstance(key, str) and key not in PROTECTED and not key.endswith(("_id", "_ids")) and key in value:
                 value = value[key]
                 labels.append(key)
             elif isinstance(value, list) and type(key) is int and 0 <= key < len(value):
