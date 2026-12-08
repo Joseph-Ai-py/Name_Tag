@@ -124,7 +124,7 @@
     },
     {
       "id": "P0-04",
-      "status": "planning_ready",
+      "status": "planning_blocked",
       "action": "Establish isolated non-deploy regression execution path for evidence integrity",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "scope": "Existing test-only QA workflow reuse feasibility, not a new workflow by default; exact P0-03 feature SHA first.",
@@ -137,7 +137,7 @@
         ".github/workflows/merge-repositories.yml"
       ],
       "acceptance": "Identify actual CI trigger and permission constraints; specify exact SHA checkout, targeted and full frontend tests/build, no deployment or secrets, and rollback. Demonstrate feasible execution route before claiming QA; if unavailable record precise user action.",
-      "resume_condition": "PL specify reuse of existing Application QA via workflow_dispatch on exact feature ref or draft PR after checking permissions, billing and merge-repositories workflow trigger; no dispatch, PR, deployment or paid usage during PL. If unavailable specify local connector checkout route and precise user action."
+      "resume_condition": "Confirm free CI execution and dispatch permission or accessible local checkout; do not repeat unchanged planning."
     }
   ],
   "next": "P0-04",
@@ -152,19 +152,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "PM",
     "cycle": 3,
     "active_task": "P0-04",
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P0-04",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "PM",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "9155744734dfcb7668b52093c7b18fd76c2da7c1",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/.github/workflows/qa.yml",
-      "verification": "2026-12-08 12:21 KST: checkpoint and main/operations/P0-03/P1-02 heads read; recursive Git tree complete and workflow directory confirmed qa.yml and merge-repositories.yml. Workflow collection endpoint HTTP 400; alternative tree and contents succeeded. qa.yml identical blob 4bfd3eab1ad8b04c8fe98dceabdd2b6d291e4dec at main and P0-03; push only main, pull_request and workflow_dispatch enabled, contents read, backend pytest and frontend test/build, no deploy steps in qa.yml. Main push CI 47515270394 success (conclusion only); P0-03 push runs zero, explained by trigger. No tests run; dispatch permissions/billing and other workflow trigger unverified.",
-      "next_action": "PL specify reuse of existing Application QA via workflow_dispatch on exact feature ref or draft PR after checking permissions, billing and merge-repositories workflow trigger; no dispatch, PR, deployment or paid usage during PL. If unavailable specify local connector checkout route and precise user action."
+      "operations_head": "67593a24668b39b8816b82eb2a64faf4a5822351",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+      "verification": "2026-12-08 18:13 KST: checkpoint and main, operations, P0-03 and P1-02 HEAD re-read. Prior PL reports at 13:20, 14:17, 16:14 and 17:27 produced no specification commit; unchanged blob confirms no checkpoint advancement. Dispatch permission and billing remain unverified. No runtime tests this run. Recovery only, not PL acceptance.",
+      "next_action": "PM select an independent bounded source audit or existing specification implementation, excluding repeated P0-04 selection until a new execution route or confirmed free CI permission is available. Preserve all holds."
     },
     "history": [
       {
@@ -430,6 +430,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/.github/workflows/qa.yml",
         "verification": "2026-12-08 12:21 KST: checkpoint and main/operations/P0-03/P1-02 heads read; recursive Git tree complete and workflow directory confirmed qa.yml and merge-repositories.yml. Workflow collection endpoint HTTP 400; alternative tree and contents succeeded. qa.yml identical blob 4bfd3eab1ad8b04c8fe98dceabdd2b6d291e4dec at main and P0-03; push only main, pull_request and workflow_dispatch enabled, contents read, backend pytest and frontend test/build, no deploy steps in qa.yml. Main push CI 47515270394 success (conclusion only); P0-03 push runs zero, explained by trigger. No tests run; dispatch permissions/billing and other workflow trigger unverified.",
         "next_action": "PL specify reuse of existing Application QA via workflow_dispatch on exact feature ref or draft PR after checking permissions, billing and merge-repositories workflow trigger; no dispatch, PR, deployment or paid usage during PL. If unavailable specify local connector checkout route and precise user action."
+      },
+      {
+        "role": "PL",
+        "task": "P0-04",
+        "from": "PL",
+        "to": "PM",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "67593a24668b39b8816b82eb2a64faf4a5822351",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "verification": "2026-12-08 18:13 KST: checkpoint and main, operations, P0-03 and P1-02 HEAD re-read. Prior PL reports at 13:20, 14:17, 16:14 and 17:27 produced no specification commit; unchanged blob confirms no checkpoint advancement. Dispatch permission and billing remain unverified. No runtime tests this run. Recovery only, not PL acceptance.",
+        "next_action": "PM select an independent bounded source audit or existing specification implementation, excluding repeated P0-04 selection until a new execution route or confirmed free CI permission is available. Preserve all holds."
       }
     ],
     "roles": [
