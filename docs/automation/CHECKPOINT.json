@@ -124,18 +124,20 @@
     },
     {
       "id": "P0-04",
-      "status": "planning_blocked",
+      "status": "planning_ready",
       "action": "Establish isolated non-deploy regression execution path for evidence integrity",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "scope": "PL specify a test-only workflow or connector-fetched local fixture route; no deployment, secrets, paid services or main changes. Prioritize P0-03 exact SHA evidence.",
+      "scope": "Existing test-only QA workflow reuse feasibility, not a new workflow by default; exact P0-03 feature SHA first.",
       "risk": "All implementation QA stalls without executable checkout or CI; workflow permissions and billing may prevent execution.",
       "dependencies": [],
       "source_paths": [
         "frontend/package.json",
-        "docs/v1-workspace-integrity-uat.md"
+        "docs/v1-workspace-integrity-uat.md",
+        ".github/workflows/qa.yml",
+        ".github/workflows/merge-repositories.yml"
       ],
       "acceptance": "Identify actual CI trigger and permission constraints; specify exact SHA checkout, targeted and full frontend tests/build, no deployment or secrets, and rollback. Demonstrate feasible execution route before claiming QA; if unavailable record precise user action.",
-      "resume_condition": "Discover actual workflow paths using repository tree or list workflows; verify non-deploy execution and billing constraints, or obtain accessible local checkout. Prior PL attempts did not commit specification."
+      "resume_condition": "PL specify reuse of existing Application QA via workflow_dispatch on exact feature ref or draft PR after checking permissions, billing and merge-repositories workflow trigger; no dispatch, PR, deployment or paid usage during PL. If unavailable specify local connector checkout route and precise user action."
     }
   ],
   "next": "P0-04",
@@ -150,19 +152,19 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 3,
     "active_task": "P0-04",
     "handoff": {
-      "role": "PL",
+      "role": "PM",
       "task": "P0-04",
-      "from": "PL",
-      "to": "PM",
+      "from": "PM",
+      "to": "PL",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "2dbaa089e9807f0badbc93fb14e7e3dcb54ed198",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
-      "verification": "2026-12-07 04:13 KST: checkpoint, main and operations HEAD re-read; feature heads: [{\"ref\":\"feature/p0-03-evidence-scope\",\"sha\":\"4df755e4b20b79f52b2a69357c35c14d5f9d78bd\"},{\"ref\":\"feature/p1-02-value-fit-parity\",\"sha\":\"e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78\"}]. Prior PL attempts at 00:21, 01:04, 02:40, 03:39 produced no specification commit; prior guessed ci.yml/ci.yaml returned 404. Recovery only, not PL acceptance; no runtime tests this run.",
-      "next_action": "PM select an independent executable read-only task or resolve repository tree discovery and non-deploy execution constraints; preserve all prior holds. Do not repeat blind workflow filename guesses."
+      "operations_head": "9155744734dfcb7668b52093c7b18fd76c2da7c1",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/.github/workflows/qa.yml",
+      "verification": "2026-12-08 12:21 KST: checkpoint and main/operations/P0-03/P1-02 heads read; recursive Git tree complete and workflow directory confirmed qa.yml and merge-repositories.yml. Workflow collection endpoint HTTP 400; alternative tree and contents succeeded. qa.yml identical blob 4bfd3eab1ad8b04c8fe98dceabdd2b6d291e4dec at main and P0-03; push only main, pull_request and workflow_dispatch enabled, contents read, backend pytest and frontend test/build, no deploy steps in qa.yml. Main push CI 47515270394 success (conclusion only); P0-03 push runs zero, explained by trigger. No tests run; dispatch permissions/billing and other workflow trigger unverified.",
+      "next_action": "PL specify reuse of existing Application QA via workflow_dispatch on exact feature ref or draft PR after checking permissions, billing and merge-repositories workflow trigger; no dispatch, PR, deployment or paid usage during PL. If unavailable specify local connector checkout route and precise user action."
     },
     "history": [
       {
@@ -417,6 +419,17 @@
         "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
         "verification": "2026-12-07 04:13 KST: checkpoint, main and operations HEAD re-read; feature heads: [{\"ref\":\"feature/p0-03-evidence-scope\",\"sha\":\"4df755e4b20b79f52b2a69357c35c14d5f9d78bd\"},{\"ref\":\"feature/p1-02-value-fit-parity\",\"sha\":\"e3560cd8b682df5f9e7b90c821d8a3ca6a69ad78\"}]. Prior PL attempts at 00:21, 01:04, 02:40, 03:39 produced no specification commit; prior guessed ci.yml/ci.yaml returned 404. Recovery only, not PL acceptance; no runtime tests this run.",
         "next_action": "PM select an independent executable read-only task or resolve repository tree discovery and non-deploy execution constraints; preserve all prior holds. Do not repeat blind workflow filename guesses."
+      },
+      {
+        "role": "PM",
+        "task": "P0-04",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "9155744734dfcb7668b52093c7b18fd76c2da7c1",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/830d4fba2fe808370a7bf29ffed6f999fdf7be9c/.github/workflows/qa.yml",
+        "verification": "2026-12-08 12:21 KST: checkpoint and main/operations/P0-03/P1-02 heads read; recursive Git tree complete and workflow directory confirmed qa.yml and merge-repositories.yml. Workflow collection endpoint HTTP 400; alternative tree and contents succeeded. qa.yml identical blob 4bfd3eab1ad8b04c8fe98dceabdd2b6d291e4dec at main and P0-03; push only main, pull_request and workflow_dispatch enabled, contents read, backend pytest and frontend test/build, no deploy steps in qa.yml. Main push CI 47515270394 success (conclusion only); P0-03 push runs zero, explained by trigger. No tests run; dispatch permissions/billing and other workflow trigger unverified.",
+        "next_action": "PL specify reuse of existing Application QA via workflow_dispatch on exact feature ref or draft PR after checking permissions, billing and merge-repositories workflow trigger; no dispatch, PR, deployment or paid usage during PL. If unavailable specify local connector checkout route and precise user action."
       }
     ],
     "roles": [
