@@ -21,8 +21,8 @@
     },
     {
       "id": "P0-01",
-      "status": "implementing",
-      "action": "Integrate validator into page request and prompt/output guard; implement frontend selector and sanitized logging; run tests if available.",
+      "status": "implementation_blocked",
+      "action": "PM select independent executable task; do not reselect P0-01 until resume condition met.",
       "acceptance": "PL specifies exact current-page/field/claim/source-ID matching, exclusion of stale, unapproved, cross-page and malformed records, data minimization and prompt/logging risks; mock regression plan for positive/negative cases; preserve existing request contract unless a verified gap requires change. No raw market draft data or automatic approval. No QA pass without actual tests.",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "risk": "Approved research register is omitted by Studio page request; generic backend context serialization would expose arbitrary supplied keys to model and client apiPost logs full body. Source IDs alone do not establish evidence validity. Avoid widening data disclosure or propagating stale citations; runtime impact unverified.",
@@ -40,7 +40,7 @@
         "backend/tests/test_report_v2_integration.py",
         "docs/v1-workspace-integrity-uat.md"
       ],
-      "resume_condition": "Prior source-discovery blocker resolved: caller, backend request, harness, prompt builder and existing test entrypoints located at current main. PL read exact relevant tests and field path resolver, then commit bounded specification; runtime remains blocked unless an authorized test route is available.",
+      "resume_condition": "Repeated DEV runs reported no new implementation or tests (19:51, 20:51, 21:51 KST). Current branch HEAD 571301e4c51bd0c62ee886f3b43dbaecf3060334 differs from recorded implementation SHA; latest commit touches backend/approved_evidence.py. Integration and runtime validation remain incomplete. No external permission error established; execution repeatedly failed to complete integration. Resume only after reconciling branch changes and identifying a bounded integration slice with an executable verification route.",
       "spec": "docs/automation/specs/P0-01-approved-evidence-generation.md",
       "spec_sha": "276912c396badb08a4980e40aa623113d9fc78b9",
       "branch": "feature/p0-01-approved-evidence-generation",
@@ -151,8 +151,8 @@
       "resume_condition": "Confirm free CI execution and dispatch permission or accessible local checkout; do not repeat unchanged planning."
     }
   ],
-  "next": "P0-01",
-  "no_progress_count": 0,
+  "next": "PM",
+  "no_progress_count": 2,
   "uat": "pending",
   "rules": [
     "Read actual source and exact HEAD before edits",
@@ -163,28 +163,21 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "DEV",
+    "role": "PM",
     "cycle": 3,
-    "active_task": "P0-01",
+    "active_task": null,
     "handoff": {
       "role": "DEV",
       "task": "P0-01",
       "from": "DEV",
-      "to": "DEV",
-      "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "output_sha": "608156a4ae23cf235f72537ed546fa0ee87b3013",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/commit/608156a4ae23cf235f72537ed546fa0ee87b3013",
-      "files": [
-        "backend/approved_evidence.py",
-        "backend/tests/test_approved_evidence.py"
-      ],
+      "to": "PM",
+      "input_sha": "571301e4c51bd0c62ee886f3b43dbaecf3060334",
+      "operations_head": "aa364b2b8e8da2e5eadb0fad37705dd4df3f95eb",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
       "skills_used": [],
-      "skills_unavailable": [
-        "ponytail",
-        "unslop"
-      ],
-      "verification": "Two commits created; branch HEAD verified. Tests authored but not executed; API/prompt/frontend integration incomplete. No QA transition.",
-      "next_action": "Integrate validator into page request and prompt/output guard; implement frontend selector and sanitized logging; run tests if available."
+      "verification": "Repeated DEV runs reported no new implementation or tests (19:51, 20:51, 21:51 KST). Current branch HEAD 571301e4c51bd0c62ee886f3b43dbaecf3060334 differs from recorded implementation SHA; latest commit touches backend/approved_evidence.py. Integration and runtime validation remain incomplete. No external permission error established; execution repeatedly failed to complete integration. Resume only after reconciling branch changes and identifying a bounded integration slice with an executable verification route.",
+      "next_action": "PM select independent executable task; do not reselect P0-01 until resume condition met.",
+      "executed_at": "2026-12-09T22:51:45+09:00"
     },
     "history": [
       {
@@ -528,6 +521,19 @@
         ],
         "verification": "Two commits created; branch HEAD verified. Tests authored but not executed; API/prompt/frontend integration incomplete. No QA transition.",
         "next_action": "Integrate validator into page request and prompt/output guard; implement frontend selector and sanitized logging; run tests if available."
+      },
+      {
+        "role": "DEV",
+        "task": "P0-01",
+        "from": "DEV",
+        "to": "PM",
+        "input_sha": "571301e4c51bd0c62ee886f3b43dbaecf3060334",
+        "operations_head": "aa364b2b8e8da2e5eadb0fad37705dd4df3f95eb",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "skills_used": [],
+        "verification": "Repeated DEV runs reported no new implementation or tests (19:51, 20:51, 21:51 KST). Current branch HEAD 571301e4c51bd0c62ee886f3b43dbaecf3060334 differs from recorded implementation SHA; latest commit touches backend/approved_evidence.py. Integration and runtime validation remain incomplete. No external permission error established; execution repeatedly failed to complete integration. Resume only after reconciling branch changes and identifying a bounded integration slice with an executable verification route.",
+        "next_action": "PM select independent executable task; do not reselect P0-01 until resume condition met.",
+        "executed_at": "2026-12-09T22:51:45+09:00"
       }
     ],
     "roles": [
