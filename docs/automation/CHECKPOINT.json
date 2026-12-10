@@ -48,19 +48,21 @@
     },
     {
       "id": "P0-02",
-      "status": "planning_blocked",
+      "status": "planning",
       "action": "Specify durable candidate provenance through explicit field approval; preserve manual source compatibility and existing approval gates.",
       "acceptance": "Market candidate provenance remains traceable to run/source/query/candidate index and digest after approval and draft round-trip; manual sources remain compatible; no automatic approval, fabricated evidence or generation changes. Gap retry remains separate, capped at three when specified.",
-      "base": "fd4d87216bd6f0e918928db14c48c35ce2d0ed26",
+      "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
       "scope": "First independent slice: durable provenance for explicitly approved market draft candidates; gap retry deferred until P0-01 generation contract is known.",
       "risk": "Candidate identity is lost when draft is promoted to SRC record; imported review is not authenticated proof; avoid stale or forged linkage.",
       "dependencies": [],
       "source_paths": [
         "frontend/src/utils/marketResearchState.ts",
         "frontend/src/components/WorkspaceTools.tsx",
-        "frontend/src/store/brandStore.ts"
+        "frontend/src/store/brandStore.ts",
+        "frontend/src/utils/workspaceLibrary.ts",
+        "frontend/src/utils/workspaceExport.ts"
       ],
-      "resume_condition": "Inspect candidate selection, store schema, import/export validators and tests; commit bounded specification."
+      "resume_condition": "Source-discovery hold resolved: candidate identity and approval/import/export paths inspected. PL must specify optional local provenance, validation and publication exclusion; no runtime acceptance until runner available."
     },
     {
       "id": "P1-01",
@@ -151,8 +153,8 @@
       "resume_condition": "Confirm free CI execution and dispatch permission or accessible local checkout; do not repeat unchanged planning."
     }
   ],
-  "next": "PM",
-  "no_progress_count": 2,
+  "next": "PL",
+  "no_progress_count": 0,
   "uat": "pending",
   "rules": [
     "Read actual source and exact HEAD before edits",
@@ -163,21 +165,27 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PM",
+    "role": "PL",
     "cycle": 3,
-    "active_task": null,
+    "active_task": "P0-02",
     "handoff": {
-      "role": "DEV",
-      "task": "P0-01",
-      "from": "DEV",
-      "to": "PM",
-      "input_sha": "571301e4c51bd0c62ee886f3b43dbaecf3060334",
-      "operations_head": "aa364b2b8e8da2e5eadb0fad37705dd4df3f95eb",
+      "role": "PM",
+      "task": "P0-02",
+      "from": "PM",
+      "to": "PL",
+      "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+      "operations_head": "491dea90ac07d2d080c5055e4963af6638803e77",
       "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
       "skills_used": [],
-      "verification": "Repeated DEV runs reported no new implementation or tests (19:51, 20:51, 21:51 KST). Current branch HEAD 571301e4c51bd0c62ee886f3b43dbaecf3060334 differs from recorded implementation SHA; latest commit touches backend/approved_evidence.py. Integration and runtime validation remain incomplete. No external permission error established; execution repeatedly failed to complete integration. Resume only after reconciling branch changes and identifying a bounded integration slice with an executable verification route.",
-      "next_action": "PM select independent executable task; do not reselect P0-01 until resume condition met.",
-      "executed_at": "2026-12-09T22:51:45+09:00"
+      "skills_unavailable": [
+        "ponytail",
+        "ponytail-audit",
+        "ponytail-debt",
+        "notion-spec-to-implementation"
+      ],
+      "executed_at": "2026-12-11T08:51:45+09:00",
+      "verification": "GitHub connector restored. Main and operations heads and P0-01 feature HEAD verified. Main Application QA push run 47515270394 success, job logs not read. At pinned main, marketResearchState.ts:117-132 constructs candidate id from run/source/query/index; WorkspaceTools.tsx:101 copies only claim/url/publisher/excerpt, :51-65 creates random SRC id without candidate identity; brandStore.ts:27 lacks provenance; workspaceLibrary.ts:54-58 validates existing research and runs separately; workspaceExport.ts deletes marketResearchRuns from publication snapshot but draft preserves workspace. New source evidence resolves P0-02 planning discovery hold. No runtime tests or CI dispatch; P0-01 remains blocked, other holds preserved. Skills list empty.",
+      "next_action": "PL specify optional provenance for explicitly approved market candidate, exact matching and invalidation on edits/scope change, legacy manual compatibility, draft import/export validation and exclusion of local-only metadata from publication/model payloads. Inspect existing tests and backend export allowlist; define digest canonicalization and negative cases. No generation integration or automatic approval; no product code in PL."
     },
     "history": [
       {
@@ -534,6 +542,25 @@
         "verification": "Repeated DEV runs reported no new implementation or tests (19:51, 20:51, 21:51 KST). Current branch HEAD 571301e4c51bd0c62ee886f3b43dbaecf3060334 differs from recorded implementation SHA; latest commit touches backend/approved_evidence.py. Integration and runtime validation remain incomplete. No external permission error established; execution repeatedly failed to complete integration. Resume only after reconciling branch changes and identifying a bounded integration slice with an executable verification route.",
         "next_action": "PM select independent executable task; do not reselect P0-01 until resume condition met.",
         "executed_at": "2026-12-09T22:51:45+09:00"
+      },
+      {
+        "role": "PM",
+        "task": "P0-02",
+        "from": "PM",
+        "to": "PL",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "491dea90ac07d2d080c5055e4963af6638803e77",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+        "skills_used": [],
+        "skills_unavailable": [
+          "ponytail",
+          "ponytail-audit",
+          "ponytail-debt",
+          "notion-spec-to-implementation"
+        ],
+        "executed_at": "2026-12-11T08:51:45+09:00",
+        "verification": "GitHub connector restored. Main and operations heads and P0-01 feature HEAD verified. Main Application QA push run 47515270394 success, job logs not read. At pinned main, marketResearchState.ts:117-132 constructs candidate id from run/source/query/index; WorkspaceTools.tsx:101 copies only claim/url/publisher/excerpt, :51-65 creates random SRC id without candidate identity; brandStore.ts:27 lacks provenance; workspaceLibrary.ts:54-58 validates existing research and runs separately; workspaceExport.ts deletes marketResearchRuns from publication snapshot but draft preserves workspace. New source evidence resolves P0-02 planning discovery hold. No runtime tests or CI dispatch; P0-01 remains blocked, other holds preserved. Skills list empty.",
+        "next_action": "PL specify optional provenance for explicitly approved market candidate, exact matching and invalidation on edits/scope change, legacy manual compatibility, draft import/export validation and exclusion of local-only metadata from publication/model payloads. Inspect existing tests and backend export allowlist; define digest canonicalization and negative cases. No generation integration or automatic approval; no product code in PL."
       }
     ],
     "roles": [
