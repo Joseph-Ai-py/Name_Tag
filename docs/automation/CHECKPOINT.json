@@ -48,7 +48,7 @@
     },
     {
       "id": "P0-02",
-      "status": "planning",
+      "status": "specified",
       "action": "Specify durable candidate provenance through explicit field approval; preserve manual source compatibility and existing approval gates.",
       "acceptance": "Market candidate provenance remains traceable to run/source/query/candidate index and digest after approval and draft round-trip; manual sources remain compatible; no automatic approval, fabricated evidence or generation changes. Gap retry remains separate, capped at three when specified.",
       "base": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
@@ -62,7 +62,9 @@
         "frontend/src/utils/workspaceLibrary.ts",
         "frontend/src/utils/workspaceExport.ts"
       ],
-      "resume_condition": "Source-discovery hold resolved: candidate identity and approval/import/export paths inspected. PL must specify optional local provenance, validation and publication exclusion; no runtime acceptance until runner available."
+      "resume_condition": "Source-discovery hold resolved: candidate identity and approval/import/export paths inspected. PL must specify optional local provenance, validation and publication exclusion; no runtime acceptance until runner available.",
+      "spec": "docs/automation/specs/P0-02-market-provenance.md",
+      "spec_sha": "0f75f78f1828e165273d8266dfec7819f0675ff8"
     },
     {
       "id": "P1-01",
@@ -153,7 +155,7 @@
       "resume_condition": "Confirm free CI execution and dispatch permission or accessible local checkout; do not repeat unchanged planning."
     }
   ],
-  "next": "PL",
+  "next": "DEV",
   "no_progress_count": 0,
   "uat": "pending",
   "rules": [
@@ -165,27 +167,26 @@
     "Do not introduce paid services or fabricate research"
   ],
   "workflow": {
-    "role": "PL",
+    "role": "DEV",
     "cycle": 3,
     "active_task": "P0-02",
     "handoff": {
-      "role": "PM",
+      "role": "PL",
       "task": "P0-02",
-      "from": "PM",
-      "to": "PL",
+      "from": "PL",
+      "to": "DEV",
       "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
-      "operations_head": "491dea90ac07d2d080c5055e4963af6638803e77",
-      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/chore/automation-recovery-20261204/docs/automation/CHECKPOINT.json",
+      "operations_head": "69d13c007419d1cfd412a00f444920ad9b46642f",
+      "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/0f75f78f1828e165273d8266dfec7819f0675ff8/docs/automation/specs/P0-02-market-provenance.md",
       "skills_used": [],
       "skills_unavailable": [
         "ponytail",
-        "ponytail-audit",
-        "ponytail-debt",
+        "egm-in-chat",
         "notion-spec-to-implementation"
       ],
-      "executed_at": "2026-12-11T08:51:45+09:00",
-      "verification": "GitHub connector restored. Main and operations heads and P0-01 feature HEAD verified. Main Application QA push run 47515270394 success, job logs not read. At pinned main, marketResearchState.ts:117-132 constructs candidate id from run/source/query/index; WorkspaceTools.tsx:101 copies only claim/url/publisher/excerpt, :51-65 creates random SRC id without candidate identity; brandStore.ts:27 lacks provenance; workspaceLibrary.ts:54-58 validates existing research and runs separately; workspaceExport.ts deletes marketResearchRuns from publication snapshot but draft preserves workspace. New source evidence resolves P0-02 planning discovery hold. No runtime tests or CI dispatch; P0-01 remains blocked, other holds preserved. Skills list empty.",
-      "next_action": "PL specify optional provenance for explicitly approved market candidate, exact matching and invalidation on edits/scope change, legacy manual compatibility, draft import/export validation and exclusion of local-only metadata from publication/model payloads. Inspect existing tests and backend export allowlist; define digest canonicalization and negative cases. No generation integration or automatic approval; no product code in PL."
+      "executed_at": "2026-12-11T10:51:46+09:00",
+      "verification": "Spec committed and read back; pinned source and existing tests inspected. Same-context review only. No runtime tests or CI dispatch.",
+      "next_action": "DEV implement spec on separate branch; inspect update call sites and existing test paths first; preserve publication contract and explicit approval."
     },
     "history": [
       {
@@ -561,6 +562,24 @@
         "executed_at": "2026-12-11T08:51:45+09:00",
         "verification": "GitHub connector restored. Main and operations heads and P0-01 feature HEAD verified. Main Application QA push run 47515270394 success, job logs not read. At pinned main, marketResearchState.ts:117-132 constructs candidate id from run/source/query/index; WorkspaceTools.tsx:101 copies only claim/url/publisher/excerpt, :51-65 creates random SRC id without candidate identity; brandStore.ts:27 lacks provenance; workspaceLibrary.ts:54-58 validates existing research and runs separately; workspaceExport.ts deletes marketResearchRuns from publication snapshot but draft preserves workspace. New source evidence resolves P0-02 planning discovery hold. No runtime tests or CI dispatch; P0-01 remains blocked, other holds preserved. Skills list empty.",
         "next_action": "PL specify optional provenance for explicitly approved market candidate, exact matching and invalidation on edits/scope change, legacy manual compatibility, draft import/export validation and exclusion of local-only metadata from publication/model payloads. Inspect existing tests and backend export allowlist; define digest canonicalization and negative cases. No generation integration or automatic approval; no product code in PL."
+      },
+      {
+        "role": "PL",
+        "task": "P0-02",
+        "from": "PL",
+        "to": "DEV",
+        "input_sha": "830d4fba2fe808370a7bf29ffed6f999fdf7be9c",
+        "operations_head": "69d13c007419d1cfd412a00f444920ad9b46642f",
+        "artifact": "https://github.com/Joseph-Ai-py/Name_Tag/blob/0f75f78f1828e165273d8266dfec7819f0675ff8/docs/automation/specs/P0-02-market-provenance.md",
+        "skills_used": [],
+        "skills_unavailable": [
+          "ponytail",
+          "egm-in-chat",
+          "notion-spec-to-implementation"
+        ],
+        "executed_at": "2026-12-11T10:51:46+09:00",
+        "verification": "Spec committed and read back; pinned source and existing tests inspected. Same-context review only. No runtime tests or CI dispatch.",
+        "next_action": "DEV implement spec on separate branch; inspect update call sites and existing test paths first; preserve publication contract and explicit approval."
       }
     ],
     "roles": [
