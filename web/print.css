@@ -1,0 +1,53 @@
+
+.sheet,.sheet *{box-sizing:border-box}
+.sheet{width:794px;height:1122px;background:white;color:#192721;position:relative;padding:45px 57px 44px;font:16px/1.62 "Pretendard","Noto Sans CJK KR","Malgun Gothic",Arial,sans-serif;word-break:keep-all;overflow-wrap:anywhere;letter-spacing:-.25px;text-align:left;flex:none;isolation:isolate}
+.sheet header,.sheet footer{display:flex;justify-content:space-between;align-items:center;font:600 12px/1.4 Arial,"Noto Sans CJK KR",sans-serif;letter-spacing:.45px;border-bottom:1px solid #ced9d1;padding-bottom:17px;color:#425b50}
+.sheet header b{font:900 19px/1 Arial;letter-spacing:-.8px;color:#113e31}
+.sheet footer{position:absolute;bottom:36px;left:57px;right:57px;border:0;border-top:1px solid #ced9d1;padding:13px 0 0;gap:18px}
+.sheet footer b{white-space:pre}
+.sheet .r-body{height:924px;margin-top:36px;display:flow-root}
+.sheet .r-kicker{color:#216750;font:bold 14px/1.25 Arial,"Noto Sans CJK KR",sans-serif;letter-spacing:1.8px}
+.sheet h2{font-size:36px;letter-spacing:-1.7px;line-height:1.3;margin:12px 0 35px;color:#143d32;font-weight:800}
+.sheet h3{font-size:18px;line-height:1.5;margin:8px 0 10px}
+.sheet .r-p,.sheet .r-row p{white-space:pre-line;margin:0}
+.sheet .r-block{margin-bottom:14px;display:flow-root}
+.sheet .r-row{display:grid;grid-template-columns:142px minmax(0,1fr);padding:13px 0 6px;gap:20px;border-top:1px solid #dbe3de}
+.sheet .r-row strong{color:#255849;font-size:15px}
+.sheet .r-card,.sheet .r-box,.sheet .r-market{padding:19px 22px;border-radius:12px;background:#f0f5f0;display:flow-root}
+.sheet .r-card h3{color:#185942;margin-top:0}
+.sheet .r-box{background:#fff;border:1px solid #ced9d1}
+.sheet .r-tag{display:inline-block;background:#dff3d4;border-radius:4px;font-size:13px;font-weight:700;color:#174f36;padding:3px 9px;margin-bottom:3px}
+.sheet .r-metrics{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:10px}
+.sheet .r-metrics>div{background:#103e30;color:#e6f5e3;padding:18px 20px;border-radius:10px;font-size:14px}
+.sheet .r-metrics b{display:block;font:700 25px/1.45 Arial,"Noto Sans CJK KR",sans-serif;color:#d4f4a1;margin-top:6px}
+.sheet .r-market b{font-size:26px;line-height:1.3}
+.sheet .r-market h3{margin:3px 0 5px}
+.sheet .r-market>div{height:9px;background:#dae7de;margin:12px 0 8px;border-radius:3px}
+.sheet .r-market i{display:block;height:100%;background:#288265;border-radius:3px}
+.sheet .r-market .r-p,.sheet .r-muted,.sheet a{font-size:14px;color:#465f53}
+.sheet .r-box .r-muted{margin-top:12px}
+.sheet .r-warn{color:#854215;border-left:3px solid #c96e24;padding-left:14px}
+.sheet .r-quote{font-size:28px;letter-spacing:-.8px;font-weight:700;color:#10694c}
+.sheet .r-plot{background:#f7faf7;border-radius:12px;padding:18px}
+.sheet svg{width:100%;display:block;font:13px "Noto Sans CJK KR",sans-serif}
+.sheet .r-dense,.sheet .r-dense *{font-size:13px;line-height:1.4;white-space:normal}
+.sheet.cover{background:#103d30;color:#f9faf1;overflow:hidden}
+.sheet.cover header,.sheet.cover footer,.sheet.cover header b{color:#ecf4e5;border-color:#6a877c}
+.sheet.cover .r-body{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding-bottom:42px}
+.sheet.cover h1{font-size:76px;line-height:1.18;letter-spacing:-3px;color:#d2fa96;margin:24px 0 12px}
+.sheet.cover h2{color:#fff;font-weight:500;margin:0 0 28px;font-size:30px}
+.sheet.cover .r-kicker{color:#ddf0e4}
+.sheet.cover .r-p{max-width:590px;font-size:20px}
+.sheet .r-demo{font-size:14px;color:#d5efb5;margin-top:24px}
+.sheet .r-art{position:absolute;inset:94px 40px auto 60px;height:386px;z-index:-1;overflow:hidden}
+.r-art i{position:absolute;width:292px;height:292px;background:#36795d;transform:rotate(30deg);border-radius:47% 10% 47% 10%;top:42px;left:48px}
+.r-art i:nth-child(2){left:196px;background:#81bb83}
+.r-art i:nth-child(3){left:344px;background:#c9f397}
+@page{size:A4;margin:0}
+@media print{
+  html,body{width:210mm!important;height:auto!important;margin:0!important;padding:0!important;background:white!important}
+  body>*:not(#pages){display:none!important}
+  #pages{position:static!important;display:block!important;margin:0!important;padding:0!important;transform:none!important;zoom:1!important;width:210mm!important}
+  .sheet{box-shadow:none!important;width:210mm;height:296.8mm;margin:0!important;break-after:page;break-inside:avoid;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  .sheet:last-child{break-after:auto}
+}
