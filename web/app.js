@@ -192,7 +192,9 @@ function strategy(){
     '<div class="actions">'+btn('작성 요청 복사','ask',true,k)+(services.model?btn('AI 제안 받기','suggest',true,k):'')+'</div></div>');
   return '<div class="layout"><div class="stack">'+article('전략 제안',note('외부 AI가 작성한 전략을 고치거나 빈 항목만 보완하세요. 모든 전략은 검증할 제안으로 표시됩니다.')+
     note(services.model?'선택 모델 · '+services.model+' · 요청하는 문장만 검토 후 반영합니다.':'모델 연결 없이 직접 편집하거나, 작성 요청을 복사해 외부 AI에서 답을 받아 붙여넣으세요.','help')+
-    '<div class="stack">'+fields.slice(0,3).join('')+'</div><details><summary>고객 여정 · SWOT · 수익 구조 · 실험 계획</summary><div class="stack">'+fields.slice(3).join('')+'</div></details>')+
+    '<div class="stack">'+fields.slice(0,3).join('')+'</div><details><summary>고객 여정 · SWOT · 수익 구조 · 실험 계획</summary><div class="stack">'+fields.slice(3,11).join('')+'</div></details>'+
+    '<details><summary>브랜드 이야기 · 시장 해석 · 캔버스 · 디자인</summary>'+
+    note('선택 항목입니다. 작성한 주제만 보고서에 추가됩니다.')+'<div class="stack">'+fields.slice(11).join('')+'</div></details>')+
     article('고객과 경쟁 가설',note('조사 자료의 고객 유형과 대안을 추가하고 수정할 수 있어요. 근거 없이 점수를 만들지 마세요.')+
     ['personas','competitors','hypotheses'].map((k,i)=>'<div class="box"><h3>'+['고객 유형','경쟁 대안','검증할 가설'][i]+'</h3>'+
       p[k].map((v,j)=>'<div class="between"><span>'+esc(v.name??v)+'</span>'+btn('수정','item',true,k+','+j)+'</div>').join('')+

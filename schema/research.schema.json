@@ -387,6 +387,46 @@
         "roadmap": {
           "type": "string",
           "maxLength": 650
+        },
+        "foundation": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "identity": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "story": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "marketContext": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "tows": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "canvas": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "lean": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "logo": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "character": {
+          "type": "string",
+          "maxLength": 650
+        },
+        "applications": {
+          "type": "string",
+          "maxLength": 650
         }
       }
     },

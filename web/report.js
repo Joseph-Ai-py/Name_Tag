@@ -39,9 +39,13 @@
       card('지금 결정할 일',b.action||'핵심 고객이 겪는 불편과 기존 대안을 확인하세요.'),
       !d.approved.length?para('사용자 검토를 마친 외부 근거가 없습니다. 아래 전략과 수치는 가설로 검토하세요.','r-muted'):''
     ]);
+    add('BRAND FOUNDATION','브랜드의 약속과 이야기',[
+      card('존재 이유와 약속',t.foundation),card('성격과 행동 원칙',t.identity),card('이름과 시작 이야기',t.story)
+    ]);
     const maximum=Math.max(...d.market.map(r=>r.total),1);
     add('MARKET MODEL','시장 규모와 계산 기준',[
       para('고객 수 × 연간 고객당 매출 · 원화 기준. 금액은 입력한 두 값으로 다시 계산합니다. 출처의 해석과 범위는 작성자가 검토합니다.'),
+      card('시장 해석과 적용 범위 · 가설',t.marketContext),
       ...d.market.map(m=>'<div class="r-market">'+tag(m.confirmed?'작성자 확인 '+refs(m):'가정 · 미확인')+
         '<h3>'+m.segment+' · '+esc(m.scope)+' ('+m.year+')</h3><b>'+won(m.total)+'</b><div><i style="width:'+m.total*100/maximum+'%"></i></div>'+
         para(m.customers.toLocaleString('ko-KR')+'명 × '+won(m.annual)+' / 년')+'</div>'),
@@ -75,10 +79,16 @@
       t.message?para(t.message,'r-quote'):null,row('표현 원칙',b.voice),card('시각 언어 제안',t.visual),
       card('고객 여정 가설',t.journey),row('첫 접점',b.channel)
     ]);
+    add('BRAND APPLICATIONS','로고와 브랜드 적용 제안',[
+      card('로고 설계 원칙',t.logo),card('캐릭터 역할과 성격',t.character),card('매체별 적용 예시',t.applications)
+    ]);
     add('STRATEGY','사업 전략과 검증 가설',[
       ...['strength','weakness','opportunity','threat'].map(k=>row(NT.STRATEGY[k],t[k])),
-      card('수익 구조 제안',t.business),card('검증할 실험',t.experiment),
+      card('상황별 대응 전략 · TOWS',t.tows),card('수익 구조 제안',t.business),card('검증할 실험',t.experiment),
       ...p.hypotheses.map((h,i)=>row('가정 '+(i+1),h))
+    ]);
+    add('BUSINESS MODEL','사업 구조와 주요 가정',[
+      card('비즈니스 모델 캔버스',t.canvas),card('린 캔버스',t.lean)
     ]);
     add('NEXT STEPS','다음 실행과 남은 질문',[
       card('실행 계획',b.action),row('성공 기준',b.kpi),card('단계별 제안',t.roadmap),

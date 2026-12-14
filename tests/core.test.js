@@ -106,3 +106,13 @@ test('One chosen side of a dispute is sufficient when all other checks are compl
   assert(!flat(s).includes(p.evidence[1].claim));NT.approve(s,'E1',false);
   assert.equal(NT.derive(s).status,'초안');
 });
+test('Optional brand, canvas and identity sections require content and add no interview questions',()=>{
+  const s=NT.fresh(student),initial=NT.derive(s).missing;
+  const titles=()=>Report.outline(s).map(a=>a.label);
+  for(const k of ['BUSINESS MODEL','BRAND APPLICATIONS','BRAND FOUNDATION'])assert(!titles().includes(k));
+  const keys=['foundation','identity','story','marketContext','tows','canvas','lean','logo','character','applications'];
+  for(const k of keys)s.packet.strategy[k]='optional-'+k;
+  s.packet=NT.packet(s.packet);
+  for(const k of keys)assert(flat(s).includes('optional-'+k));
+  assert.deepEqual(NT.derive(s).missing,initial);
+});

@@ -16,7 +16,10 @@
   };
   const STRATEGY={positioning:'포지셔닝',message:'핵심 메시지',visual:'시각 원칙',journey:'고객 여정',
     strength:'강점',weakness:'약점',opportunity:'기회',threat:'위협',business:'수익 구조',
-    experiment:'실험 설계',roadmap:'30·60·90일 계획'};
+    experiment:'실험 설계',roadmap:'30·60·90일 계획',
+    foundation:'존재 이유와 약속',identity:'브랜드 성격과 행동 원칙',story:'이름과 시작 이야기',
+    marketContext:'시장 해석과 적용 범위',tows:'강점·약점별 대응 전략 (TOWS)',
+    canvas:'비즈니스 모델 캔버스',lean:'린 캔버스',logo:'로고 설계 원칙',character:'캐릭터 역할과 성격',applications:'매체별 적용 예시'};
   const SEGMENTS=['TAM','SAM','SOM'];
   const MAX=650000, clone=o=>JSON.parse(JSON.stringify(o));
   const req=(ok,msg)=>{if(!ok) throw Error(msg)};

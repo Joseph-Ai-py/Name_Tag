@@ -50,6 +50,13 @@ def prepare():
     assert '<!-- ' not in html
     (ROOT/'NAME_TAG.html').write_bytes(html.encode('utf-8'))
 
+    # Include only runtime files, handoffs and examples. Never package local settings or project data.
+    files=['START.md','NAME_TAG.html','start.py','requirements.txt','web/core.js','web/print.css',
+           'web/report.js','studio/__init__.py','studio/assist.py','studio/publish.py','studio/sources.py',
+           'examples/dasidam.json','examples/student.json','schema/research.schema.json']
+    files.extend('releases/'+x['name'] for x in downloads.values())
+    (out/'NAME_TAG-Studio.zip').write_bytes(zipped({'NAME_TAG-Studio/'+n:(ROOT/n).read_bytes() for n in files}))
+
 
 if __name__ == '__main__':
     prepare()
