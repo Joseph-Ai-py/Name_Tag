@@ -1,0 +1,31 @@
+✔ No duplicate questions for supplied fields (3.455785ms)
+✔ One code fence and UTF-8 BOM (0.840056ms)
+✔ Bad document has a useful error and leaves original alone (2.898195ms)
+✔ Broken references and invalid dates fail at intake (0.641586ms)
+✔ Wrong URLs are rejected (0.380433ms)
+✔ Distinct claims on one document share one source count (0.94957ms)
+✔ Merge remaps duplicate local IDs and preserves different claims (2.522479ms)
+✔ Repeated imports are idempotent and unrelated brands cannot merge (3.219289ms)
+✔ Manual conflicts retain previous value unless selected (1.921885ms)
+✔ No unapproved external claim in report (24.868919ms)
+✔ Without a date or quote an item cannot be accepted (0.620795ms)
+✔ Same-topic disagreement cannot be double approved (0.504911ms)
+✔ A wrong total is recomputed without printing the wrong number (0.821156ms)
+✔ Evidence is separate from numerical confirmation; editing it clears both (0.361264ms)
+✔ Import clears trust, local restore preserves decisions, ignores fake derived data (0.475145ms)
+✔ Incomplete market quantities, fractions, negatives and oversized products fail (0.699032ms)
+✔ Inconsistent market ordering or base years suspends comparison (0.420874ms)
+✔ Weighted fit retains zero and excludes missing data (0.196717ms)
+✔ Literal text never becomes executable markup (0.557289ms)
+✔ A report with no evidence is a draft; no unrequested research call (0.347814ms)
+✔ Conflicting external total cannot replace canonical amount in saved JSON (0.776339ms)
+✔ One chosen side of a dispute is sufficient when all other checks are complete (0.831151ms)
+✔ Optional brand, canvas and identity sections require content and add no interview questions (0.925494ms)
+ℹ tests 23
+ℹ suites 0
+ℹ pass 23
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 235.244113

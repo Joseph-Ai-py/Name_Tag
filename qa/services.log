@@ -1,0 +1,20 @@
+test_examples_match_schema (test_services.Distribution.test_examples_match_schema) ... ok
+test_files_match_sources (test_services.Distribution.test_files_match_sources) ... ok
+test_provider_packages (test_services.Distribution.test_provider_packages) ... ok
+test_bounded (test_services.Model.test_bounded) ... ok
+test_no_retry (test_services.Model.test_no_retry) ... ok
+test_one_field (test_services.Model.test_one_field) ... ok
+test_opt_in (test_services.Model.test_opt_in) ... ok
+test_real_protocol_shapes_simulated (test_services.Model.test_real_protocol_shapes_simulated) ... ok
+test_data_limits (test_services.Sources.test_data_limits) ... ok
+test_invalid_address_set (test_services.Sources.test_invalid_address_set) ... ok
+test_network_failure (test_services.Sources.test_network_failure) ... ok
+test_no_redirect (test_services.Sources.test_no_redirect) ... ok
+test_public_target_and_korean (test_services.Sources.test_public_target_and_korean) ... ok
+test_urls (test_services.Sources.test_urls) ... ok
+test_visible_text_only (test_services.Sources.test_visible_text_only) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.070s
+
+OK

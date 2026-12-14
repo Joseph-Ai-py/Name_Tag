@@ -1,0 +1,5 @@
+PASS QA1 · 6 viewport widths × 5 screens, no spill or clipped preview
+PASS QA2 · storage unavailable, warning and manual backup
+PASS QA3 · simulated delayed response, quota failure and explicit application to one field
+PASS QA4 · HTML reopened, A4 page numbers and text bounds, slide amounts and shape bounds
+PASS QA5 · long Korean sections, 952-character URL, 22 pages, recalculated total, selective citations

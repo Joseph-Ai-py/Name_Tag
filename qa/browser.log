@@ -1,0 +1,9 @@
+Chromium 143.0.7499.0
+PASS 1/5 · five downloads, edits, persistence, ZIP checksums, PDF 13 pages, PPTX 18 slides
+PASS 2/5 · project trust reset, corrupt file, rekeying, two TAM scenarios and recalculation
+PASS 3/5 · stale tab cannot silently replace a newer draft
+PASS 4/5 · airplane mode, 360px, JSON upload, missing fields, editing, printed PDF, no outbound calls
+PASS live · user-selected IANA URL, no automatic approval
+PASS 5/5 · manual start, missing publication date rejected, direct PDF download
+Browser errors: []
+JS exceptions: []
