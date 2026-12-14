@@ -95,8 +95,11 @@
       const customers=num(m.customers,l+'.customers',1e10),annual=num(m.annual,l+'.annual',1e12);
       req(Number.isSafeInteger(customers*annual),l+' 합계가 안전한 계산 범위를 초과합니다.');
       const year=num(m.year,l+'.year',2200);req(year>=1900,l+' 연도를 확인하세요.');
+      const amount=customers*annual,raw=num(m.amount,l+'.amount',Number.MAX_SAFE_INTEGER,true);
+      const reported=num(m.reportedAmount,l+'.reportedAmount',Number.MAX_SAFE_INTEGER,true);
+      const reportedAmount=raw!==null&&raw!==amount?raw:(reported===amount?null:reported);
       return {segment:m.segment,scope:str(m.scope,l+'.scope',110,true),year,customers,annual,
-        amount:num(m.amount,l+'.amount',Number.MAX_SAFE_INTEGER,true),sourceIds:refs(m.sourceIds,l)};
+        amount,reportedAmount,sourceIds:refs(m.sourceIds,l)};
     });
     const personas=records(p.personas,'personas',12,(v,l)=>{
       obj(v,l);const a={name:str(v.name,l+'.name',70,true),scores:{}};
@@ -198,8 +201,8 @@
       const i=options.find(n=>s.selected.includes(n))??(options.length===1?options[0]:undefined);
       if(i===undefined){if(options.length>1)warnings.push(seg+'의 기준이 여러 개입니다. 하나를 선택하기 전까지 합계를 보류합니다.');continue}
       const m=p.markets[i],total=m.customers*m.annual;
-      if(m.amount!==null&&m.amount!==total)warnings.push(seg+' 외부 합계 오류 · 고객 수와 연 매출로 다시 계산했습니다.');
-      groups[seg]={...m,i,total,confirmed:linked(s,m)&&s.checked.includes(i)};
+      if(m.reportedAmount!=null&&m.reportedAmount!==total)warnings.push(seg+' 외부 합계 오류 · 고객 수와 연 매출로 다시 계산했습니다.');
+      groups[seg]={...m,i,amount:total,total,confirmed:linked(s,m)&&s.checked.includes(i)};
     }
     const selected=Object.values(groups);
     const inconsistent=selected.some((m,i)=>i&&(m.total>selected[i-1].total||m.customers>selected[i-1].customers||m.year!==selected[i-1].year));
@@ -210,7 +213,8 @@
       const k=norm(a.topic);if(!topics.has(k))topics.set(k,[]);topics.get(k).push(a);
     }
     for(const [t,items] of topics)if(new Set(items.map(e=>norm(e.claim))).size>1&&!items.some(e=>s.reviews.includes(e.id)))warnings.push(t+' 관련 주장이 다릅니다. 채택 전에는 인용하지 않습니다.');
-    const ready=!p.demo&&!missing.length&&approved.length>0&&!warnings.length&&market.every(m=>m.confirmed)&&approved.length===p.evidence.length;
+    const settled=p.evidence.every(e=>s.reviews.includes(e.id)||(e.topic&&approved.some(a=>equal(a.topic,e.topic)&&!equal(a.claim,e.claim))));
+    const ready=!p.demo&&!missing.length&&approved.length>0&&!warnings.length&&market.every(m=>m.confirmed)&&settled;
     const status=p.demo?'가상 실습':ready?'검토본':'초안';
     return {approved,unique,missing,warnings,market,status,inconsistent};
   }

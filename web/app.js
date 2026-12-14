@@ -62,6 +62,7 @@ function loadStore(){
   }catch{storageIssue='저장본을 읽지 못했어요. 저장 안내에서 원본을 백업한 뒤 초기화하세요.'}
 }
 function go(n){
+  $('#toast').hidden=true;
   if(!state&&n)throw Error('자료를 불러오거나 직접 작성을 시작해 주세요.');
   step=n;paint();$('#main').focus({preventScroll:true});window.scrollTo(0,0);
 }
@@ -92,7 +93,9 @@ function intake(){
   '</div>'+summary()+'</div>';
 }
 function openProject(next){
+  const imported=next.imported;delete next.imported;
   change(()=>next,{replace:true,redraw:false});raw='';go(1);
+  if(imported)toast('외부 작업본은 근거와 시장 수치를 다시 확인하세요.');
 }
 function replaceWith(next){
   if(state)modal('작업을 교체할까요?',note('현재 작업은 이 브라우저에 한 번 백업됩니다. 중요한 작업은 파일로도 저장하세요.')+note('열 작업 · '+next.packet.brand.name),'교체하기',()=>openProject(next));
@@ -101,7 +104,7 @@ function replaceWith(next){
 function ingest(merge){
   const val=NT.read(raw),next=NT.restore(val);
   if(!merge){
-    if(val.format)toast('외부 작업본은 근거와 시장 수치를 다시 확인하세요.');
+    if(val.format)next.imported=true;
     return replaceWith(next);
   }
   const base=state,merged=NT.merge(base,next.packet);
@@ -133,7 +136,7 @@ function evidence(){
     return '<div class="box"><div class="between"><span class="number">'+m.segment+'</span><span class="pill">'+(current?(current.confirmed?'수치 확인':'가정'):'비교 보류')+'</span></div>'+
       '<h3>'+esc(m.scope)+' · '+m.year+'</h3>'+note(m.customers.toLocaleString('ko-KR')+'명 × '+won(m.annual)+' / 년 · '+(m.sourceIds.join(', ')||'근거 없음'))+
       '<p class="money">'+won(m.customers*m.annual)+'</p>'+
-      (m.amount!==null&&m.amount!==m.customers*m.annual?note('입력된 합계와 달라 자동으로 재계산했어요.','warning'):'')+
+      (m.reportedAmount!=null?note('원자료의 '+won(m.reportedAmount)+'과 달라 자동으로 재계산했어요. 두 값을 확인하고 수치 수정에서 저장하면 경고가 해제됩니다.','warning'):'')+
       '<div class="actions">'+(p.markets.filter(r=>r.segment===m.segment).length>1?btn(state.selected.includes(i)?'선택 보류':'이 기준 선택','choose',true,i):'')+
       btn('수치 수정','editM',true,i)+(current&&NT.linked(state,m)?btn(checked?'확인 해제':'두 값의 근거 확인','checkM',false,i):'')+'</div></div>';
   }).join('');
@@ -259,10 +262,17 @@ function onEdit(el){
   if(id==='idea'){idea=el.value;$('#prompt-view').value=allPrompt();return}
   const [group,k]=id.split('-');
   if(group!=='brand'&&group!=='strategy')return;
-  if(el.value.trim()===state.packet[group][k])return;
+  if(el.value.trim()===state.packet[group][k]){
+    el.setCustomValidity('');$('#notice').hidden=!storageIssue;return;
+  }
   try{
     change(s=>{s.packet[group][k]=el.value},{redraw:false});
     el.setCustomValidity('');$('#notice').hidden=!storageIssue;
+    if(group==='brand'){
+      const count=NT.derive(state).missing.length;
+      $('#main .card h2').textContent='남은 질문 '+count+'개';
+      $('.rate span').style.width=100*(1-count/Object.keys(NT.FIELDS).length)+'%';
+    }
     const aside=$('.layout .side');if(aside)aside.outerHTML=summary();
   }catch(e){el.setCustomValidity(detailed(e));alertUser(detailed(e))}
 }
@@ -303,7 +313,7 @@ async function action(a,arg,button){
     button.disabled=true;try{await current();if(dialogAction===current)$('#modal').close()}finally{button.disabled=false}return;
   }
   const invalid=$('#main :invalid');
-  if(invalid&&!['help','save','home','clear','original'].includes(a)){invalid.reportValidity();return}
+  if(invalid&&!['help','save','clear','original'].includes(a)){invalid.reportValidity();return}
   switch(a){
     case 'home':return go(0);
     case 'help':return help();

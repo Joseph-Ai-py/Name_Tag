@@ -22,7 +22,6 @@ def slides_export(doc):
     from pptx import Presentation
     from pptx.util import Inches,Pt
     from pptx.dml.color import RGBColor
-    import textwrap
     import unicodedata
     deck=Presentation()
     deck.slide_width=Inches(13.333)
@@ -52,21 +51,40 @@ def slides_export(doc):
         label(.72,1.28,11.88,1.5,[title],32 if len(title)<26 else 22,accent,True)
         label(.72,2.74,11.88,4.1,lines,18,'FFFFFF' if dark else '213F34')
         label(11.9,6.9,1,.32,[str(len(deck.slides)).zfill(2)],11,accent)
-    page(name,['브랜드 전략 보고서',doc['work']['day']],True)
+    page(' '.join(name.split()),['브랜드 전략 보고서',doc['work']['day']],True)
+    def width(ch):
+        return 2 if unicodedata.east_asian_width(ch) in 'WFA' or ch.isupper() else 1.2
     def wrap(txt):
+        # Prefer whole words so monetary values and citations stay together.
         line=''
         score=0
-        for ch in ' '.join(txt.split()):
-            width=2 if unicodedata.east_asian_width(ch) in 'WFA' or ch.isupper() else 1.2
-            if score+width>82:
+        for word in txt.split():
+            size=sum(width(c) for c in word)
+            if line and score+1.2+size>80:
                 yield line
                 line='';score=0
-            score+=width;line+=ch
+            if line:
+                line+=' ';score+=1.2
+            for ch in word:
+                if score+width(ch)>80:
+                    yield line
+                    line='';score=0
+                score+=width(ch);line+=ch
         if line:yield line
     for section in doc['slides']:
-        lines=[s for part in section['parts'] for s in wrap(part)]
-        for i in range(0,len(lines),7):
-            page(section['title']+(' · 계속' if i else ''),lines[i:i+7])
+        groups=[]
+        lines=[]
+        for part in section['parts']:
+            block=list(wrap(part))
+            if lines and len(lines)+len(block)>8:
+                groups.append(lines);lines=[]
+            while len(block)>8:
+                take=7 if len(block)==9 else 8
+                groups.append(block[:take]);block=block[take:]
+            lines.extend(block)
+        if lines:groups.append(lines)
+        for i,group in enumerate(groups):
+            page(section['title']+(' · 계속' if i else ''),group)
     result=io.BytesIO()
     deck.save(result)
     return result.getvalue()

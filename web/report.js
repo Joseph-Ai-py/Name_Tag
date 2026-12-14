@@ -104,9 +104,10 @@
       container.appendChild(el);return el.querySelector('.r-body');
     }
     let body=page(true);
-    body.innerHTML='<div class="r-art" aria-hidden="true"><i></i><i></i><i></i></div><div class="r-kicker">BRAND STRATEGY  /  '+esc(d.status)+'</div><h1>'+esc(b.name)+'</h1><h2>브랜드 전략 보고서</h2>'+para((b.product||'브랜드 인터뷰 및 조사 기록').slice(0,148))+
+    body.innerHTML='<div class="r-art" aria-hidden="true"><i></i><i></i><i></i></div><div class="r-kicker">BRAND STRATEGY  /  '+esc(d.status)+'</div><h1>'+esc(b.name)+'</h1><h2>브랜드 전략 보고서</h2>'+para((b.product||'브랜드 인터뷰 및 조사 기록').replace(/\s+/g,' ').slice(0,108)+(b.product.length>108?'…':''))+
       (s.packet.demo?'<div class="r-demo">교육용 예시 · 모든 수치와 자료는 가상입니다.</div>':'');
-    if(b.name.length>20)body.querySelector('h1').style.fontSize='44px';
+    if(b.name.length>20)body.querySelector('h1').style.fontSize=b.name.length>40?'32px':'44px';
+    body.querySelector('h1').textContent=b.name.replace(/\s+/g,' ');
     const chapters=outline(s),slides=[];
     chapters.forEach(({label,title,blocks},i)=>{
       function begin(cont){
@@ -123,7 +124,7 @@
           block.classList.add('r-dense');
           if(body.scrollHeight>body.clientHeight+1)throw Error(title+'의 문장이 너무 깁니다. 줄바꿈을 줄이거나 항목을 나눠 주세요.');
         }
-        parts.push(block.innerText.replace(/\n+/g,' ').trim());
+        if(!block.querySelector('.r-plot'))parts.push(block.innerText.replace(/\n+/g,' ').trim());
       }
       slides.push({title,parts});
     });

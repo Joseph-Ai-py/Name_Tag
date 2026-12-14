@@ -5,6 +5,7 @@
 .sheet header b{font:900 19px/1 Arial;letter-spacing:-.8px;color:#113e31}
 .sheet footer{position:absolute;bottom:36px;left:57px;right:57px;border:0;border-top:1px solid #ced9d1;padding:13px 0 0;gap:18px}
 .sheet footer b{white-space:pre}
+.sheet footer span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sheet .r-body{height:924px;margin-top:36px;display:flow-root}
 .sheet .r-kicker{color:#216750;font:bold 14px/1.25 Arial,"Noto Sans CJK KR",sans-serif;letter-spacing:1.8px}
 .sheet h2{font-size:36px;letter-spacing:-1.7px;line-height:1.3;margin:12px 0 35px;color:#143d32;font-weight:800}
@@ -34,7 +35,7 @@
 .sheet.cover{background:#103d30;color:#f9faf1;overflow:hidden}
 .sheet.cover header,.sheet.cover footer,.sheet.cover header b{color:#ecf4e5;border-color:#6a877c}
 .sheet.cover .r-body{display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;padding-bottom:42px}
-.sheet.cover h1{font-size:76px;line-height:1.18;letter-spacing:-3px;color:#d2fa96;margin:24px 0 12px}
+.sheet.cover h1{max-width:100%;font-size:76px;line-height:1.18;letter-spacing:-3px;color:#d2fa96;margin:24px 0 12px}
 .sheet.cover h2{color:#fff;font-weight:500;margin:0 0 28px;font-size:30px}
 .sheet.cover .r-kicker{color:#ddf0e4}
 .sheet.cover .r-p{max-width:590px;font-size:20px}

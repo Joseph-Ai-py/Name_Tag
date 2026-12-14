@@ -90,3 +90,19 @@ test('A report with no evidence is a draft; no unrequested research call',()=>{
   const s=NT.fresh({brand:{name:'테스트'},schema_version:'1.0'});
   assert.equal(NT.derive(s).status,'초안');assert.match(flat(s),/산출 보류/);
 });
+test('Conflicting external total cannot replace canonical amount in saved JSON',()=>{
+  const p=copy();p.markets=[{...p.markets[0],customers:1000,annual:10000,amount:100000000}];
+  for(const s of [NT.fresh(p),NT.restore(NT.fresh(p),true),NT.merge(NT.fresh(p),p).state]){
+    const m=s.packet.markets[0],v=NT.derive(s).market[0];
+    assert.equal(m.amount,10000000);assert.equal(m.reportedAmount,100000000);
+    assert.equal(v.amount,v.total);assert.equal(s.packet.markets.length,1);
+  }
+});
+test('One chosen side of a dispute is sufficient when all other checks are complete',()=>{
+  const p=copy();p.demo=false;p.markets=[];
+  p.evidence.forEach(e=>e.topic='학교 규모');
+  const s=NT.fresh(p);NT.approve(s,'E1',true);
+  assert.equal(NT.derive(s).status,'검토본');
+  assert(!flat(s).includes(p.evidence[1].claim));NT.approve(s,'E1',false);
+  assert.equal(NT.derive(s).status,'초안');
+});
