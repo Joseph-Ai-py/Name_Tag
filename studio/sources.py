@@ -4,7 +4,10 @@ import ipaddress
 import re
 import socket
 import ssl
+import os
 import urllib.parse
+import urllib.request
+import urllib.error
 from html.parser import HTMLParser
 
 LIMIT = 1_500_000
@@ -34,7 +37,7 @@ class Document(HTMLParser):
             self.blocks.append(text)
 
 
-def public_target(url):
+def split_target(url):
     if not isinstance(url, str) or len(url)>1000 or re.search(r'[\\\x00-\x20\x7f]',url):
         raise ValueError('공개 HTTPS 원문 주소를 입력하세요.')
     u = urllib.parse.urlsplit(url)
@@ -44,6 +47,12 @@ def public_target(url):
         or '.' not in host or not re.fullmatch(r'[a-z0-9.-]+',host)
         or any(host==s or host.endswith('.'+s) for s in blocked)):
         raise ValueError('공개 HTTPS 원문만 조회할 수 있습니다. 대화·로그인 주소는 제외됩니다.')
+    target = (u.path or '/') + ('?'+u.query if u.query else '')
+    return host,urllib.parse.quote(target, safe="/:!$&'()*+,;=@%?-._~")
+
+
+def public_target(url):
+    host,path=split_target(url)
     # A single resolution, then a pinned public IPv4 socket with normal certificate and SNI checks.
     results = socket.getaddrinfo(host,443,type=socket.SOCK_STREAM)
     ips = [ipaddress.ip_address(x[4][0]) for x in results]
@@ -53,27 +62,47 @@ def public_target(url):
     ip = next((a for a in ips if a.version==4),None)
     if not ip:
         raise ValueError('이 사이트에서는 자동 대조를 지원하지 않습니다. 직접 확인하세요.')
-    target = (u.path or '/') + ('?'+u.query if u.query else '')
-    return host, str(ip), urllib.parse.quote(target, safe="/:!$&'()*+,;=@%?-._~")
+    return host,str(ip),path
+
+
+def read_body(r):
+    if r.status!=200:
+        raise ValueError('원문이 열리지 않습니다. 리디렉션과 인증은 지원하지 않으므로 링크를 직접 확인하세요.')
+    mime=r.headers.get_content_type()
+    if mime not in ('text/html','text/plain','application/xhtml+xml') or r.headers.get('Content-Encoding','identity')!='identity':
+        raise ValueError('공개 HTML·텍스트만 자동 대조할 수 있습니다. 원문을 직접 열어 확인하세요.')
+    data=r.read(LIMIT+1)
+    if len(data)>LIMIT:
+        raise ValueError('1.5 MB를 넘는 원문은 직접 열어 확인하세요.')
+    return mime,data.decode(r.headers.get_content_charset() or 'utf-8',errors='replace')
+
+
+class NoRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self,*args,**kwargs):
+        raise ValueError('주소가 변경된 원문은 링크를 직접 확인하세요.')
 
 
 def fetch(url):
+    host,path=split_target(url)
+    headers={"User-Agent":"NameTagStudio/1.0 (user-initiated quote check)",
+             "Accept":"text/html, text/plain", "Accept-Encoding":"identity"}
+    # Optional managed network: only exact domains explicitly trusted by the machine operator.
+    allowed={v.strip().lower() for v in os.environ.get('NAMETAG_PROXY_HOSTS','').split(',') if v.strip()}
+    if host in allowed and not host.replace('.','').isnumeric():
+        proxy=urllib.request.getproxies().get('https')
+        if not proxy or urllib.request.proxy_bypass(host):
+            raise ValueError('승인한 HTTPS 프록시 설정을 확인하세요.')
+        client=urllib.request.build_opener(urllib.request.ProxyHandler({'https':proxy}),NoRedirect())
+        request=urllib.request.Request('https://'+host+path, headers=headers)
+        with client.open(request, timeout=10) as response:
+            return read_body(response)
     host,ip,path = public_target(url)
     conn = http.client.HTTPSConnection(host,timeout=7,context=ssl.create_default_context())
     conn._create_connection = lambda addr,timeout,source_address=None: socket.create_connection((ip,443),timeout)
     try:
-        conn.request("GET",path,headers={"User-Agent":"NameTagStudio/1.0 (user-initiated quote check)",
-                                        "Accept":"text/html, text/plain", "Accept-Encoding":"identity"})
-        with conn.getresponse() as r:
-            if r.status!=200:
-                raise ValueError('원문이 열리지 않습니다. 리디렉션과 인증은 지원하지 않으므로 링크를 직접 확인하세요.')
-            mime=r.headers.get_content_type()
-            if mime not in ('text/html','text/plain','application/xhtml+xml') or r.getheader('Content-Encoding','identity')!='identity':
-                raise ValueError('공개 HTML·텍스트만 자동 대조할 수 있습니다. 원문을 직접 열어 확인하세요.')
-            data=r.read(LIMIT+1)
-            if len(data)>LIMIT:
-                raise ValueError('1.5 MB를 넘는 원문은 직접 열어 확인하세요.')
-            return mime,data.decode(r.headers.get_content_charset() or 'utf-8',errors='replace')
+        conn.request("GET",path,headers=headers)
+        with conn.getresponse() as response:
+            return read_body(response)
     finally:
         conn.close()
 
